@@ -21,7 +21,13 @@ export const GET: APIRoute = () => {
         'Disallow: /api/',
         'Disallow: /thanks/',
         '',
+        '# 带参数的搜索结果不参与收录，也不浪费抓取预算',
+        'Disallow: /*?',
+        '',
         `Sitemap: ${origin}/sitemap-index.xml`,
+        '',
+        '# Yandex 使用的站点主域声明',
+        `Host: ${origin.replace(/^https?:\/\//, '')}`,
         '',
       ].join('\n')
     : ['# 站点尚未上线或正在调整，暂时禁止收录', 'User-agent: *', 'Disallow: /', ''].join('\n')

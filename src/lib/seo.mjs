@@ -63,7 +63,12 @@ export function organizationJsonLd(lang = 'zh') {
     name: bi(lang, siteConfig.brand, 'legalName'),
     alternateName: lang === 'en' ? siteConfig.brand.shortNameZh : siteConfig.brand.shortNameEn,
     url: abs(localizePath('/', lang)),
-    logo: abs('/brand/logo.svg'),
+    logo: {
+      '@type': 'ImageObject',
+      url: abs('/brand/logo-512.png'),
+      width: 512,
+      height: 512,
+    },
     description: bi(lang, siteConfig.brand, 'positioning'),
     foundingDate: String(siteConfig.compliance.since),
     address: {
@@ -89,7 +94,12 @@ export function organizationJsonLd(lang = 'zh') {
       },
     ],
     email: contact.email,
-    sameAs: siteConfig.principal.officialSite ? [siteConfig.principal.officialSite] : [],
+    sameAs: [
+      ...(siteConfig.principal.officialSite ? [siteConfig.principal.officialSite] : []),
+      `https://wa.me/${contact.whatsapp}`,
+    ],
+    knowsLanguage: ['zh-CN', 'zh-Hant', 'en', 'ja', 'ru', 'ar'],
+    areaServed: { '@type': 'GeoShape', name: isEn ? 'Worldwide' : '全球' },
   }
 }
 
@@ -155,15 +165,14 @@ export function productJsonLd(lang, product, group) {
       : `${product.partNo} ${product.type}${product.spec ? `，规格 ${product.spec}` : ''}。三层复合滤材，规格可核对、批次可溯源，现货直发。`,
     image: product.image ? abs(product.image) : undefined,
     additionalProperty: props,
+    url: abs(localizePath(`/p/${product.partNo}/`, lang)),
     offers: {
       '@type': 'Offer',
       availability: 'https://schema.org/InStock',
-      priceCurrency: 'CNY',
-      price: '0',
-      priceValidUntil: undefined,
       url: abs(localizePath(`/p/${product.partNo}/`, lang)),
       seller: { '@id': `${ORIGIN}/#organization` },
-      // B2B 目录件号，价格面议，用这个字段表达「询价」
+      businessFunction: 'http://purl.org/goodrelations/v1#Sell',
+      // B2B 目录件号：价格面议，不写 price 字段，避免向搜索引擎提供虚假价格
       description: isEn ? 'Price on request — contact us for a quotation.' : '价格面议，请联系我们获取报价。',
     },
   }
