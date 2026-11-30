@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": [
+    "/_astro/*",
+    "/catalog/*",
+    "/media/*",
+    "/brand/*",
+    "/favicon.ico",
+    "/favicon.svg",
+    "/site.webmanifest",
+    "/robots.txt",
+    "/sitemap-index.xml",
+    "/sitemap-0.xml"
+  ]
+}
