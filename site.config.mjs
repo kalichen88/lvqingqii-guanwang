@@ -32,16 +32,17 @@ export const siteConfig = {
    * 2. 品牌与主体信息
    * ------------------------------------------------------------------- */
   brand: {
-    // [必改] 中文公司全称（用于页脚版权、结构化数据、备案信息）
-    legalNameZh: '东莞市××滤清器设备有限公司',
-    // [必改] 中文品牌简称（用于页头 Logo 旁文字、标题）
-    shortNameZh: '××滤清',
-    // [必改] 英文品牌名（用于英文站、Logo 副标）
-    shortNameEn: 'XXFILTER',
-    // [必改] 英文公司全称
-    legalNameEn: 'XX Filter Equipment Co., Ltd.',
-    // [必改] Logo 图形文字（1–3 个字符，作为占位 Logo 显示；替换为真实 Logo 后可忽略）
-    logoMark: 'XX',
+    // 中文公司全称（用于页脚版权、结构化数据、备案信息）
+    // 如需登记全称（如「东莞市格清科技有限公司」），只改 legalNameZh 这一行即可。
+    legalNameZh: '格清科技',
+    // 中文简称（用于页头 Logo 旁文字、页面标题）
+    shortNameZh: '格清科技',
+    // 英文品牌名（用于英文站、Logo 副标）
+    shortNameEn: 'GEQING',
+    // 英文公司全称
+    legalNameEn: 'GEQING Technology',
+    // Logo 图形文字（1–3 个字符，作为占位 Logo 显示；替换为真实 Logo 后可忽略）
+    logoMark: 'GQ',
     // 品牌主张（中文）
     taglineZh: '三层复合滤材 · 高容尘 · 3000+ 件号现货',
     taglineZhhant: '三層複合濾材 · 高容塵 · 3000+ 件號現貨',

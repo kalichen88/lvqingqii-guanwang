@@ -1,15 +1,19 @@
 {
-  "name": "滤清器企业官网 | Authorized Filter Distributor",
-  "short_name": "FILTERSUN 代理",
-  "description": "富滤盛（FILTERSUN）授权代理：工程机械、商用车、空压机与工业滤清器正品供应与选型支持。",
+  "name": "格清科技 | 工程机械滤清器",
+  "short_name": "格清科技",
+  "description": "工程机械、商用车、空压机与工业滤清器：9,000+ 件号可查，规格尺寸与实物图齐全，常用件号现货直发。",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#05080e",
+  "theme_color": "#ffffff",
   "lang": "zh-CN",
   "dir": "ltr",
-  "categories": ["business", "shopping", "industrial"],
+  "categories": [
+    "business",
+    "shopping",
+    "industrial"
+  ],
   "icons": [
     {
       "src": "/favicon.svg",
@@ -22,6 +26,12 @@
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "/brand/logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
