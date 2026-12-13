@@ -21,6 +21,34 @@
 
 **只有 3 个动作必须人工点**：GSC 添加资源、Bing 导入、百度添加站点。其余都已在仓库里脚本化。
 
+---
+
+## 实况记录（2026-12-13 / 14，已实际执行）
+
+| 项目 | Google | Bing | 百度 |
+| --- | --- | --- | --- |
+| 站点属性 | `sc-domain:isp6.com`（早已通过 Cloudflare 域名提供商验证） | 从 GSC 导入，**免验证** | `https://isp6.com/`，HTML 标签验证通过 |
+| 验证材料 | — | — | `<meta name="baidu-site-verification" content="codeva-EPIq6TAG18">` + `public/baidu_verify_codeva-EPIq6TAG18.html` |
+| sitemap | 已提交 `sitemap-index.xml` → **成功** | 已提交 `sitemap-index.xml` → **Processing** | 待提交，且**只能提交 `sitemap-0.xml`**（百度不接受索引型） |
+| 批量提交 | 无接口 | IndexNow 已推 13,744 条 | API 推送：今日 10 条用尽（`remain: 0`） |
+| token | — | — | `indexing.baiduToken = 'Alo7HLBTWGGVv7bj'` |
+
+### 百度三个坑（实测）
+
+1. **配额极小**：新站 API 提交上限 10 条/天，`remain` 归零后当天不能再推；sitemap 提交共用同一配额。
+2. **不接受索引型 sitemap**：`sitemap-index.xml` 会被拒；要提交 `https://isp6.com/sitemap-0.xml`（13,744 条 / 7.49 MB，仍在 50,000 条、10 MB 限制内）。
+3. **跨境可达性**：百度蜘蛛从国内访问 Cloudflare（实测落到 AMS 节点，首页约 4–8 秒）经常超时，报「百度服务器无法连接到网站」。验证失败时**直接重试**，本身通一次就过——本次第 2 次重试即通过。长期要提升百度收录，需要给站点加国内可达节点（CDN 或备案后的国内主机），否则百度抓取频次会一直被压得很低。
+
+### 每日节奏（百度）
+
+```powershell
+pnpm seo:baidu --limit=10      # 用满当日配额；脚本会跳过已推过的 URL
+```
+
+收录量上来后配额会增长（几十 → 几百条/天）。sitemap 建议在配额恢复后单独提交一次 `sitemap-0.xml`。
+
+---
+
 先跑一次体检，7 项全绿再去点：
 
 ```powershell

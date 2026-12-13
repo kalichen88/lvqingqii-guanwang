@@ -225,7 +225,7 @@ export const siteConfig = {
     /** IndexNow 端点：通用入口即可，Bing / Yandex 会同步收到 */
     indexNowEndpoint: 'https://api.indexnow.org/indexnow',
     /** 百度搜索资源平台 → 普通收录 → API 提交 的 token（留空则不推百度） */
-    baiduToken: '',
+    baiduToken: 'Alo7HLBTWGGVv7bj',
     /** Bing Webmaster 的 URL Submission API key（一般用 IndexNow 就够，留空即可） */
     bingApiKey: '',
   },
