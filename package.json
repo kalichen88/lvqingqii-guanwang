@@ -22,6 +22,8 @@
     "audit": "node scripts/seo-audit.mjs",
     "audit:json": "node scripts/seo-audit.mjs --json",
     "seo:key": "node scripts/gen-indexnow-key.mjs",
+    "seo:verify": "node scripts/seo-verify.mjs",
+    "seo:status": "node scripts/seo-status.mjs",
     "seo:push": "node scripts/indexnow.mjs",
     "seo:push:dry": "node scripts/indexnow.mjs --dry",
     "seo:baidu": "node scripts/baidu-push.mjs",

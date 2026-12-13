@@ -1,12 +1,38 @@
 # 收录提交操作手册
 
-> 适用站点：`https://isp6.com`（6 语言静态站，13,740 条 URL）
-> 配套脚本：`pnpm seo:key` / `pnpm seo:push` / `pnpm seo:baidu`
+> 适用站点：`https://isp6.com`（6 语言静态站，13,744 条 URL，Cloudflare 承载）
+> 配套脚本：`pnpm seo:key` / `pnpm seo:verify` / `pnpm seo:status` / `pnpm seo:push` / `pnpm seo:baidu`
 > 前提：`pnpm build` 产物里的 `dist/sitemap-index.xml` 与 `dist/<key>.txt` 已部署上线。
 
 ---
 
-## 0. 先分清两件事
+## 三引擎速查（先看这张表）
+
+| 步骤 | Google | Bing | 百度 |
+| --- | --- | --- | --- |
+| 入口 | `search.google.com/search-console` | `bing.com/webmasters` | `ziyuan.baidu.com` |
+| 添加站点 | 添加资源 → **网址前缀** `https://isp6.com` | **从 GSC 导入**（推荐，免验证） | 站点管理 → 添加 `https://isp6.com` |
+| 验证方式 | HTML 标记 → `pnpm seo:verify --google=<content>` | 导入时自动继承 GSC 验证 | HTML 标签 → `pnpm seo:verify --baidu=<code>` |
+| 提交 sitemap | 索引 → 站点地图 → `sitemap-index.xml` | 站点地图 → 同上 | 普通收录 → sitemap → 同上 |
+| 批量提交 | ❌ 无（仅 URL 检查，单条） | ✅ IndexNow（**已推 13,744 条**） | ✅ API 主动推送（配额制） |
+| 配额 | 手动请求约 10 条/天 | 10,000 条/次 | 新站常见 10–100 条/天 |
+| 命令 | — | `pnpm seo:push`（已执行） | `pnpm seo:baidu --limit=20` |
+| 见效周期 | 3 天–3 周 | 24–72 小时 | 1–4 周（香港节点更慢） |
+
+**只有 3 个动作必须人工点**：GSC 添加资源、Bing 导入、百度添加站点。其余都已在仓库里脚本化。
+
+先跑一次体检，7 项全绿再去点：
+
+```powershell
+pnpm seo:status
+```
+
+当前结果（2026-12-13 实测）：`7/7 通过` —— robots、sitemap 13,744 条 + 62,456 条 hreflang、
+IndexNow key、RSS、首页 head、6 条关键路径、结构化数据全部正常。
+
+---
+
+## 0. 再分清两件事
 
 | | 提交（submission） | 收录（indexing） |
 | --- | --- | --- |
@@ -87,18 +113,41 @@ BAIDU_TOKEN=xxxx pnpm seo:baidu --limit=20
 
 ### 1.5 Google 单条请求（只给重点页）
 
-GSC → URL 检查 → 输入 → 请求编入索引。每次约 10 条量级，用在：
+GSC → URL 检查 → 输入 → 请求编入索引。每次约 10 条量级，按下面的顺序用，
+一天推不完就分两天（先语言首页，再品类，再文章）：
 
 ```
 https://isp6.com/
 https://isp6.com/en/
-https://isp6.com/ja/  /ru/  /ar/  /zh-hant/
-https://isp6.com/products/  + 8 个大类首页
-https://isp6.com/news/  + 6 篇文章
+https://isp6.com/ja/
+https://isp6.com/ru/
+https://isp6.com/ar/
+https://isp6.com/zh-hant/
+https://isp6.com/products/
+https://isp6.com/products/construction/
+https://isp6.com/products/truck/
+https://isp6.com/products/compressor/
+https://isp6.com/news/
 https://isp6.com/search/
 ```
 
-件号详情页（1.3 万个）不要走这条路，交给 sitemap + 内链。
+之后补品类与文章：
+
+```
+https://isp6.com/products/hydraulic/
+https://isp6.com/products/industrial/
+https://isp6.com/products/separator/
+https://isp6.com/products/genset/
+https://isp6.com/products/purifier/
+https://isp6.com/news/genuine-filter-checks/
+https://isp6.com/news/air-filter-change-interval/
+https://isp6.com/news/hydraulic-filter-micron-rating/
+https://isp6.com/news/china-vi-truck-fuel-filter/
+https://isp6.com/news/compressor-separator-pressure-drop/
+https://isp6.com/news/filter-stock-planning-fleet/
+```
+
+件号详情页（13,432 个）不要走这条路，交给 sitemap + 内链 + IndexNow。
 
 ---
 
