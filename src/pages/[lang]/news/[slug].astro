@@ -31,6 +31,8 @@ const jsonLd = [
   description={pick(lang, post.summary)}
   pathname={`/news/${post.slug}/`}
   image={post.cover}
+  imageAlt={pick(lang, post.title)}
+  article={{ published: post.date, modified: post.updated ?? post.date }}
   jsonLd={jsonLd}
 >
   <NewsPostPage {lang} {post} />

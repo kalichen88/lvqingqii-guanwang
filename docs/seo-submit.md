@@ -1,0 +1,146 @@
+# 收录提交操作手册
+
+> 适用站点：`https://isp6.com`（6 语言静态站，13,740 条 URL）
+> 配套脚本：`pnpm seo:key` / `pnpm seo:push` / `pnpm seo:baidu`
+> 前提：`pnpm build` 产物里的 `dist/sitemap-index.xml` 与 `dist/<key>.txt` 已部署上线。
+
+---
+
+## 0. 先分清两件事
+
+| | 提交（submission） | 收录（indexing） |
+| --- | --- | --- |
+| 解决什么 | 让爬虫**知道**这些 URL 存在 | 让 URL 真正进入索引库 |
+| 谁决定 | 你（提交动作） | 搜索引擎（抓取 + 质量判断） |
+| 手段 | sitemap、IndexNow、百度 API | 内容质量、内链、外链、站点权重 |
+
+提交只加速「发现」，不改变「排名」。13,740 条 URL 靠人工逐条提词条是无意义的：
+一次 sitemap 提交 + 一次 IndexNow 全量推送就覆盖全站，之后只推**变化**的页面。
+
+---
+
+## 1. 一次性动作（按顺序执行）
+
+### 1.1 验证站点所有权
+
+在 `site.config.mjs` 的 `verification` 里填值，重新 `pnpm build` 后即可输出对应 meta：
+
+```js
+verification: {
+  google: 'GSC 提供的 HTML 标记 content 值',
+  bing: 'Bing Webmaster 的 msvalidate.01 值',
+  baidu: '百度站点验证 code 值',
+},
+```
+
+- Google Search Console：`https://search.google.com/search-console` → 添加资源 → **网域**（DNS TXT，推荐）或 **网址前缀**（HTML 标记）
+- Bing Webmaster：`https://www.bing.com/webmasters` → 可从 GSC 直接导入，省一次验证
+- 百度搜索资源平台：`https://ziyuan.baidu.com` → 用户中心 → 站点管理
+- Yandex Webmaster：`https://webmaster.yandex.com` → 添加站点（有 `/ru/` 版本，值得做）
+
+### 1.2 提交 sitemap
+
+| 引擎 | 提交地址 | 提交内容 |
+| --- | --- | --- |
+| Google | GSC → 索引 → 站点地图 | `sitemap-index.xml` |
+| Bing | Webmaster → 站点地图 | `https://isp6.com/sitemap-index.xml` |
+| Yandex | Webmaster → 索引 → 站点地图 | 同上 |
+| 百度 | 搜索资源平台 → 普通收录 → sitemap | 同上 |
+
+sitemap 里已包含六语言 `xhtml:link` 交替声明与按内容分级的 `lastmod`，
+提交一次即可，后续增量由 `lastmod` 驱动，不需要反复重交。
+
+### 1.3 IndexNow（Bing / Yandex 一次覆盖）
+
+```bash
+pnpm seo:key                 # 生成 key → public/<key>.txt + 回填 site.config.mjs
+git add public site.config.mjs && git commit -m "seo: IndexNow key" && git push
+# 等部署完成，确认 key 可访问：
+curl -s https://isp6.com/<key>.txt
+
+pnpm seo:push --check        # 校验 keyLocation
+pnpm seo:push:dry            # 看计划：13,740 条 → 2 批
+pnpm seo:push                # 真正推送（每批 ≤10,000 条）
+```
+
+日常更新只推变化页：
+
+```bash
+pnpm build && pnpm seo:push --fresh      # 只推上次没推过的
+pnpm seo:push --only=news                # 只推新闻
+```
+
+推送记录在 `.seo/indexnow-log.json`（已 gitignore），用于 `--fresh` 去重。
+
+### 1.4 百度主动推送（配额制）
+
+```bash
+# site.config.mjs → indexing.baiduToken 填 token，或临时用环境变量
+BAIDU_TOKEN=xxxx pnpm seo:baidu --dry
+BAIDU_TOKEN=xxxx pnpm seo:baidu --limit=20
+```
+
+- 只推简体中文 URL（脚本会自动排除 `/en/ /ja/ /ru/ /ar/ /zh-hant/`）
+- 新站配额常见 10–100 条/天，返回体里的 `remain` 是当日剩余
+- 优先级：新闻 > 大类和首页 > 件号页
+- 百度抓取香港节点偏慢，`sitemap` 提交比 API 推送更省配额
+
+### 1.5 Google 单条请求（只给重点页）
+
+GSC → URL 检查 → 输入 → 请求编入索引。每次约 10 条量级，用在：
+
+```
+https://isp6.com/
+https://isp6.com/en/
+https://isp6.com/ja/  /ru/  /ar/  /zh-hant/
+https://isp6.com/products/  + 8 个大类首页
+https://isp6.com/news/  + 6 篇文章
+https://isp6.com/search/
+```
+
+件号详情页（1.3 万个）不要走这条路，交给 sitemap + 内链。
+
+---
+
+## 2. 域名迁移补充
+
+如果 `pages.dev` 或老域名**已有收录**，仅做 301 不够：
+
+1. 老域名与新域名都验证到**同一个 GSC 账号**下
+2. 老域名资源里使用 **设置 → 地址更改**，指向 `https://isp6.com`
+3. 确认 301 已生效（当前仓库只做了 `www` → 裸域 301，历史域名需在 EdgeOne/Cloudflare 规则里补）
+4. 老站 sitemap 保留 3 个月，别立刻下线
+
+---
+
+## 3. 提交后怎么验证
+
+| 检查项 | 方式 | 合理预期 |
+| --- | --- | --- |
+| sitemap 是否被读取 | GSC → 站点地图状态；Bing → Sitemap 页面 | 24 小时内「成功」 |
+| 已收录页数 | GSC → 索引 → 网页；`site:isp6.com` | 首周百级，1–3 个月爬到千级 |
+| IndexNow 是否生效 | Bing Webmaster → URL 提交 → IndexNow 日志 | 24–72 小时出现抓取 |
+| 多语言是否正确分组 | GSC → 网页 → 「备用网页（有适当的规范标记）」 | 六语言互为 alternate，不互相竞争 |
+| 抓取是否报错 | EdgeOne 访问日志按 UA 过滤 `Googlebot` / `bingbot` / `Baiduspider` | 无 5xx、无大量 404 |
+| 结构化数据 | GSC → 增强功能（Article / FAQ / 面包屑） | 无「无效项」 |
+
+---
+
+## 4. 不要做的事
+
+- **不要买「快速收录 / 包收录」**：站群刷索引短期有效，长期拖累整站质量评估，且无法撤回。
+- **不要每天全量重推 IndexNow**：同一批 URL 反复推会被当噪音，用 `--fresh`。
+- **不要给 1.3 万件号页逐条请求索引**：浪费配额，且这些页面靠内链就能被抓。
+- **不要在 `indexingEnabled: false` 时提交**：此时全站输出 `noindex`，提交等于自相矛盾。
+- **不要忽略 `/404` 与 `/search/` 的参数页**：`robots.txt` 已 `Disallow: /*?`，不要再给带参数的搜索结果页做外链。
+
+---
+
+## 5. 日常节奏
+
+| 频率 | 动作 |
+| --- | --- |
+| 每次目录同步后（`pnpm sync`） | `pnpm build && pnpm seo:push --fresh --only=product` |
+| 发新文章后 | `pnpm build && pnpm seo:push --only=news` + 百度推 6 条 |
+| 每周 | 看 GSC 覆盖率与「已发现但未编入索引」数量的变化趋势 |
+| 每月 | `pnpm audit`，确认重复标题 / alt / canonical 仍为 0 |

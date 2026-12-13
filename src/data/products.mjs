@@ -109,10 +109,21 @@ export function pageProductsFor(lang) {
   return lang === 'en' ? pageProducts : imageProducts
 }
 
-/** 某个件号在指定语言下是否有详情页 */
+/**
+ * 某个件号在指定语言下是否有详情页。
+ *
+ * 必须与 pageProductsFor() 的实际生成规则严格一致：
+ *   zh / en       → 全部有实质内容的件号（product.hasPage）
+ *   zh-hant/ja/ru/ar → 只有带实物图的件号（product.image）
+ *
+ * 之前这里漏掉了 zh，导致中文大类清单不给「有规格无实物图」的件号输出链接，
+ * 但 /p/<slug>/ 页面确实生成并被写进了 sitemap —— 形成约 2,500 个只能通过
+ * sitemap 发现、站内没有任何入口的孤立页面，抓取优先级极低。
+ */
 export function hasPageFor(product, lang) {
   if (!product) return false
-  return lang === 'en' ? Boolean(product.hasPage) : Boolean(product.image)
+  if (lang === 'en' || lang === 'zh') return Boolean(product.hasPage)
+  return Boolean(product.image)
 }
 
 export const productCount = products.length
@@ -172,6 +183,51 @@ export const groupStats = Object.fromEntries(
     ]
   }),
 )
+
+/**
+ * 某大类的件号「铺平」顺序：先按品类数量倒序，品类内部保持原始顺序。
+ * 分页切片基于这个固定顺序，保证同一件号永远落在同一页（翻页时不会重复/漏项）。
+ */
+export const getGroupOrdered = (slug) => {
+  const buckets = new Map()
+  for (const p of getByGroup(slug)) {
+    const list = buckets.get(p.type) ?? []
+    list.push(p)
+    buckets.set(p.type, list)
+  }
+  const flat = []
+  for (const tp of getTypesOfGroup(slug)) flat.push(...(buckets.get(tp.zh) ?? []))
+  for (const [type, list] of buckets) if (!type) flat.push(...list)
+  return flat
+}
+
+/** 大类分页：每页件号数（可用 site.config.mjs → catalogPageSize 覆盖） */
+export const catalogPageSize = Math.max(50, Number(siteConfig.catalogPageSize) || 400)
+
+/** 某大类按 catalogPageSize 分页后的总页数（至少 1 页） */
+export const groupPageCount = (slug) => Math.max(1, Math.ceil(getByGroup(slug).length / catalogPageSize))
+
+/** 取某大类第 n 页（n 从 1 开始）的件号 */
+export const getGroupPage = (slug, n = 1) => {
+  const flat = getGroupOrdered(slug)
+  const start = (Math.max(1, n) - 1) * catalogPageSize
+  return flat.slice(start, start + catalogPageSize)
+}
+
+/**
+ * 每个细分品类落在第几页（按 getGroupOrdered 的顺序累计）。
+ * 用于大类页的品类锚点：点击任意品类都能跳到它所在的清单页。
+ */
+export const getGroupTypePages = (slug) => {
+  const types = getTypesOfGroup(slug)
+  const out = []
+  let idx = 0
+  for (const tp of types) {
+    out.push({ ...tp, page: Math.floor(idx / catalogPageSize) + 1 })
+    idx += tp.count
+  }
+  return out
+}
 
 /** 某大类下的细分品类（含数量），按数量倒序 */
 export const getTypesOfGroup = (slug) => {
@@ -277,6 +333,29 @@ export const partNoInitials = (() => {
 
 /** 站点上可直接访问的件号（用于静态路由生成） */
 export const routableSlugs = products.map((p) => p.slug)
+
+/**
+ * 件号查询用的紧凑索引（语言无关，构建时输出成 /finder-index.json）。
+ * 列含义：
+ *   0 件号 · 1 slug · 2 规格 · 3 中文类型 · 4 英文类型 · 5 大类 · 6 图片 ·
+ *   7 品类名 · 8 zh/en 是否有详情页 · 9 是否有实物图（其他语言判据）
+ *
+ * 以前这份索引是内联在 /search/ 页面里的（约 590 KB），把页面撑到 760 KB；
+ * 抽成静态 JSON 后 HTML 只剩页面骨架，索引可被浏览器缓存并被 6 种语言共用。
+ */
+export const finderRows = products.map((x) => [
+  x.partNo,
+  x.slug,
+  x.spec,
+  x.type,
+  x.typeEn,
+  x.group,
+  x.image ?? '',
+  x.categoryName,
+  x.hasPage ? 1 : 0,
+  x.image ? 1 : 0,
+])
+
 
 export { groups, groupBySlug, typeEn }
 export default products

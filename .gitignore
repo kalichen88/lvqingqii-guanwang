@@ -27,3 +27,6 @@ src/data/.products.backup.json
 
 .deploy-profile/
 .drive.txt
+
+# SEO 审计输出（本地生成）
+.seo/

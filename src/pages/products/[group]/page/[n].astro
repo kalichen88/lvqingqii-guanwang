@@ -1,0 +1,58 @@
+---
+/**
+ * 产品大类清单 · 第 2 页起（中文）
+ * /products/<大类>/page/<n>/
+ * ---------------------------------------------------------------------------
+ * 工程机械大类有 2,500+ 件号，全部塞进一页会让 HTML 涨到 3 MB 以上。
+ * 分页后每页控制在 catalogPageSize 个件号，件号仍是「两跳可达」，抓取深度不变。
+ */
+import BaseLayout from '../../../../layouts/BaseLayout.astro'
+import GroupPage from '../../../../components/pages/GroupPage.astro'
+import { groups, groupPageCount, getGroupPage, groupStats } from '../../../../data/products.mjs'
+import { collectionJsonLd, breadcrumbJsonLd } from '../../../../lib/seo.mjs'
+
+export function getStaticPaths() {
+  return groups.flatMap((group) => {
+    const pageCount = groupPageCount(group.slug)
+    return Array.from({ length: Math.max(0, pageCount - 1) }, (_, i) => i + 2).map((n) => ({
+      params: { group: group.slug, n: String(n) },
+      props: { group, n, pageCount },
+    }))
+  })
+}
+
+const { group, n, pageCount } = Astro.props as { group: (typeof groups)[number]; n: number; pageCount: number }
+const lang = 'zh' as const
+const stat = groupStats[group.slug]
+const items = getGroupPage(group.slug, n)
+
+const base = `/products/${group.slug}/`
+const pagePath = (p: number) => (p <= 1 ? base : `${base}page/${p}/`)
+
+const jsonLd = [
+  collectionJsonLd(lang, {
+    name: `${group.nameZh}（第 ${n} 页）`,
+    description: group.descZh,
+    url: pagePath(n),
+    items: items.slice(0, 50).map((it) => ({ name: it.partNo, href: `/p/${it.slug}/` })),
+  }),
+  breadcrumbJsonLd(lang, [
+    { label: '首页', href: '/' },
+    { label: '产品中心', href: '/products/' },
+    { label: group.nameZh, href: base },
+    { label: `第 ${n} 页`, href: pagePath(n) },
+  ]),
+]
+---
+
+<BaseLayout
+  {lang}
+  title={`${group.nameZh}件号清单_第 ${n}/${pageCount} 页_规格查询与现货报价`}
+  description={`${group.nameZh}共 ${stat?.count ?? 0} 个件号，本页为第 ${n} 页（每页 ${items.length} 个），附规格尺寸、品类分类与现货询价入口。`}
+  pathname={pagePath(n)}
+  prevHref={pagePath(n - 1)}
+  nextHref={n < pageCount ? pagePath(n + 1) : undefined}
+  jsonLd={jsonLd}
+>
+  <GroupPage {lang} {group} items={items} page={n} />
+</BaseLayout>

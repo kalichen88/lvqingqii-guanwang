@@ -2,7 +2,7 @@
 /** 产品大类（非默认语言） */
 import BaseLayout from '../../../layouts/BaseLayout.astro'
 import GroupPage from '../../../components/pages/GroupPage.astro'
-import { groups, groupStats } from '../../../data/products.mjs'
+import { groups, groupStats, groupPageCount, getGroupPage } from '../../../data/products.mjs'
 import { collectionJsonLd, breadcrumbJsonLd } from '../../../lib/seo.mjs'
 import { PREFIXED_LANGS, bi, t } from '../../../i18n/index.mjs'
 
@@ -18,12 +18,16 @@ const { group } = Astro.props
 const stat = groupStats[group.slug]
 const gName = bi(lang, group, 'name')
 const gDesc = bi(lang, group, 'desc')
+const pageCount = groupPageCount(group.slug)
+const items = getGroupPage(group.slug, 1)
+const pagePath = (n: number) => (n <= 1 ? `/products/${group.slug}/` : `/products/${group.slug}/page/${n}/`)
 
 const jsonLd = [
   collectionJsonLd(lang, {
     name: gName,
     description: gDesc,
     url: `/products/${group.slug}/`,
+    items: items.slice(0, 50).map((it) => ({ name: it.partNo, href: `/p/${it.slug}/` })),
   }),
   breadcrumbJsonLd(lang, [
     { label: t(lang, 'home'), href: '/' },
@@ -38,7 +42,8 @@ const jsonLd = [
   title={`${gName} — ${stat?.count ?? 0} ${t(lang, 'productsCount')}`}
   description={`${gDesc.slice(0, 110)}… ${stat?.count ?? 0} ${t(lang, 'productsCount')}`}
   pathname={`/products/${group.slug}/`}
+  nextHref={pageCount > 1 ? pagePath(2) : undefined}
   jsonLd={jsonLd}
 >
-  <GroupPage {lang} {group} />
+  <GroupPage {lang} {group} items={items} page={1} />
 </BaseLayout>

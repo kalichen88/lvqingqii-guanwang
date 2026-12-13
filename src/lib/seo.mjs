@@ -6,7 +6,7 @@
  */
 
 import siteConfig from '../../site.config.mjs'
-import { LANGS, langMeta, localizePath, neutralPath, bi, isCjk } from '../i18n/index.mjs'
+import { LANGS, langMeta, localizePath, neutralPath, bi, pick, isCjk } from '../i18n/index.mjs'
 
 const ORIGIN = siteConfig.url.replace(/\/+$/, '')
 
@@ -218,16 +218,20 @@ export function collectionJsonLd(lang, { name, description, url, items = [] }) {
 
 /** 新闻文章 */
 export function articleJsonLd(lang, post) {
+  // headline / description 必须是字符串，直接塞 { zh, en } 多语言对象会让整个
+  // Article 结构化数据校验失败（Rich Results 判为无效项），这里按语言取值。
+  const headline = pick(lang, post.title)
+  const summary = pick(lang, post.summary)
   return {
     '@context': 'https://schema.org',
     '@type': 'Article',
-    headline: post.title,
-    description: post.summary,
+    headline,
+    description: summary,
     datePublished: post.date,
     dateModified: post.updated ?? post.date,
     inLanguage: langMeta[lang].code,
     image: post.cover ? abs(post.cover) : undefined,
-    author: { '@type': 'Organization', name: siteConfig.brand.legalNameZh },
+    author: { '@type': 'Organization', name: bi(lang, siteConfig.brand, 'legalName') },
     publisher: { '@id': `${ORIGIN}/#organization` },
     mainEntityOfPage: {
       '@type': 'WebPage',

@@ -3,7 +3,7 @@
  * NewsPostPage.astro — 文章详情
  */
 import siteConfig from '../../../site.config.mjs'
-import { t, localizePath, isCjk, tx } from '../../i18n/index.mjs'
+import { t, localizePath, isCjk, tx, pick } from '../../i18n/index.mjs'
 import { news, newsBySlug } from '../../data/content.mjs'
 import { getGroupSamples, groups } from '../../data/products.mjs'
 import Icon from '../Icon.astro'
@@ -65,7 +65,7 @@ const tel = `tel:${c.salesPhone.replace(/[^\d+]/g, '')}`
         <figure class="overflow-hidden rounded-2xl bg-ink-100">
           <img
             src={post.cover}
-            alt={post.title[lang]}
+            alt={pick(lang, post.title)}
             width="1200"
             height="750"
             class="aspect-[16/10] w-full object-cover"

@@ -3,7 +3,7 @@
  * HomePage.astro — 首页主体（中英共用，通过 lang 切换文案）
  */
 import siteConfig from '../../../site.config.mjs'
-import { t, localizePath, bi, isCjk, tx } from '../../i18n/index.mjs'
+import { t, localizePath, bi, isCjk, tx, pick } from '../../i18n/index.mjs'
 import { groups, groupStats, productCount, withImageCount } from '../../data/products.mjs'
 import { applications } from '../../data/applications.mjs'
 import { faqs, news, serviceContent } from '../../data/content.mjs'
@@ -579,7 +579,7 @@ const stats = [
             <div class="aspect-[16/10] overflow-hidden bg-ink-100">
               <img
                 src={post.cover}
-                alt={post.title[lang]}
+                alt={pick(lang, post.title)}
                 width="800"
                 height="500"
                 loading="lazy"

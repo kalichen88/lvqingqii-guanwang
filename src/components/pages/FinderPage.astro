@@ -24,19 +24,6 @@ const isEn = !isCjk(lang)
 const p = (path: string) => localizePath(path, lang)
 const c = siteConfig.contact
 
-/** 紧凑索引：[件号, slug, 规格, 类型中文, 类型英文, 大类slug, 图片路径, 品类名, 是否有详情页] */
-const index = products.map((x) => [
-  x.partNo,
-  x.slug,
-  x.spec,
-  x.type,
-  x.typeEn,
-  x.group,
-  x.image ?? '',
-  x.categoryName,
-  hasPageFor(x, lang) ? 1 : 0,
-])
-
 /** 服务端预渲染的前 60 条（优先展示有详情页的），保证首屏与无 JS 场景可用 */
 const initial = [...products]
   .sort((a, b) => Number(hasPageFor(b, lang)) - Number(hasPageFor(a, lang)))
@@ -314,17 +301,16 @@ const finderFaqs = faqs.slice(0, 5).map((f) => ({ q: f.q[lang], a: f.a[lang] }))
     n: t(lang, 'productsCount'),
     filtered: t(lang, 'finderResults'),
     groupShort: Object.fromEntries(groups.map((g) => [g.slug, bi(lang, g, 'short')])),
+    lang,
+    indexUrl: '/finder-index.json',
   })}
 />
-
-<!-- ================= 索引数据 ================= -->
-<script type="application/json" data-finder-index set:html={JSON.stringify(index)} />
 
 <script>
   /* ------------------------------------------------------------------
      件号查询：客户端索引检索
-     数据格式（与服务端一致）：
-       [partNo, slug, spec, typeZh, typeEn, group, image, categoryName]
+     索引由 /finder-index.json 按需加载（构建时由 products.mjs 生成）。
+     列格式：[partNo, slug, spec, typeZh, typeEn, group, image, categoryName, hasPageZhEn, hasImage]
      ------------------------------------------------------------------ */
   const PAGE_SIZE = 60
 
@@ -340,19 +326,16 @@ const finderFaqs = faqs.slice(0, 5).map((f) => ({ q: f.q[lang], a: f.a[lang] }))
   const hintEl = document.querySelector<HTMLElement>('[data-finder-hint]')
   const initialState = document.querySelector<HTMLElement>('[data-finder-initial][aria-pressed]')
 
-  const indexEl = document.querySelector<HTMLScriptElement>('[data-finder-index]')
-  if (input && body && indexEl) {
+  if (input && body) {
     const labelsEl = document.querySelector('[data-finder-labels]')
     const L = labelsEl ? JSON.parse(labelsEl.textContent || '{}') : {}
     const base = L.base ?? ''
-    const isEn = true
+    const useZhType = L.lang === 'zh' || L.lang === 'zh-hant'
+    const pageAll = L.lang === 'zh' || L.lang === 'en'
     /** @type {string[][]} */
     let rows: string[][] = []
-    try {
-      rows = JSON.parse(indexEl.textContent || '[]')
-    } catch {
-      rows = []
-    }
+    let rowsReady = false
+    let loading = false
 
     const T = {
       detail: L.detail ?? 'View',
@@ -385,6 +368,10 @@ const finderFaqs = faqs.slice(0, 5).map((f) => ({ q: f.q[lang], a: f.a[lang] }))
       String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m] as string)
 
     function compute() {
+      if (!rowsReady) {
+        void loadIndex()
+        return
+      }
       const q = (input!.value || '').trim().toLowerCase()
       const g = groupSel?.value || ''
       const terms = q.split(/\s+/).filter(Boolean)
@@ -425,11 +412,12 @@ const finderFaqs = faqs.slice(0, 5).map((f) => ({ q: f.q[lang], a: f.a[lang] }))
 
       body!.innerHTML = slice
         .map((r) => {
-          const [partNo, slug, spec, typeZh, typeEn, group, image, , hasPageRaw] = r
+          const [partNo, slug, spec, typeZh, typeEn, group, image, , hasPageZhEn, hasImage] = r
+          const hasPageRaw = pageAll ? hasPageZhEn : hasImage
           const hasPage = hasPageRaw === '1' || hasPageRaw === 1
           const href = base + '/p/' + encodeURIComponent(slug) + '/'
           const enquireHref = base + '/contact/?part=' + encodeURIComponent(partNo) + '#quote'
-          const type = isEn ? typeEn : typeZh
+          const type = useZhType ? typeZh : typeEn
           const imgCell = image
             ? `<img src="${esc(image)}" alt="${esc(partNo)}" width="40" height="40" loading="lazy" class="size-10 rounded-md bg-ink-50 object-contain p-0.5">`
             : `<span class="flex size-10 items-center justify-center rounded-md bg-ink-50 text-ink-300"></span>`
@@ -474,13 +462,48 @@ const finderFaqs = faqs.slice(0, 5).map((f) => ({ q: f.q[lang], a: f.a[lang] }))
       }
     }
 
+    /* 索引按需加载：首屏只渲染服务端预置的 60 行，交互时再取全量索引 */
+    async function loadIndex() {
+      if (rowsReady || loading) return
+      loading = true
+      try {
+        const res = await fetch(L.indexUrl ?? '/finder-index.json', { credentials: 'omit' })
+        if (!res.ok) throw new Error(String(res.status))
+        rows = (await res.json()) as string[][]
+        rowsReady = true
+        if ((input!.value || '').trim() || groupSel?.value) compute()
+        else {
+          results = rows
+          shown = PAGE_SIZE
+          if (countEl) countEl.textContent = rows.length.toLocaleString()
+        }
+      } catch {
+        rowsReady = false
+      } finally {
+        loading = false
+      }
+    }
+
+    /* 空闲时预取索引，用户点进输入框前一般已经就绪 */
+    const prefetch = () => void loadIndex()
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(prefetch, { timeout: 2500 })
+    } else {
+      window.setTimeout(prefetch, 1500)
+    }
+
     /* 事件绑定 */
     let timer = 0
+    input.addEventListener('focus', prefetch)
     input.addEventListener('input', () => {
+      if (!rowsReady) void loadIndex()
       window.clearTimeout(timer)
       timer = window.setTimeout(compute, 120)
     })
-    groupSel?.addEventListener('change', compute)
+    groupSel?.addEventListener('change', () => {
+      if (!rowsReady) void loadIndex()
+      compute()
+    })
     clearBtn?.addEventListener('click', () => {
       input.value = ''
       initialFilter = ''

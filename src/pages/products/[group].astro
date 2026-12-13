@@ -2,7 +2,7 @@
 /** 产品大类详情（中文） */
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import GroupPage from '../../components/pages/GroupPage.astro'
-import { groups, groupStats } from '../../data/products.mjs'
+import { groups, groupStats, groupPageCount, getGroupPage } from '../../data/products.mjs'
 import { collectionJsonLd, breadcrumbJsonLd } from '../../lib/seo.mjs'
 
 export function getStaticPaths() {
@@ -12,12 +12,16 @@ export function getStaticPaths() {
 const { group } = Astro.props
 const lang = 'zh' as const
 const stat = groupStats[group.slug]
+const pageCount = groupPageCount(group.slug)
+const items = getGroupPage(group.slug, 1)
+const pagePath = (n: number) => (n <= 1 ? `/products/${group.slug}/` : `/products/${group.slug}/page/${n}/`)
 
 const jsonLd = [
   collectionJsonLd(lang, {
     name: group.nameZh,
     description: group.descZh,
     url: `/products/${group.slug}/`,
+    items: items.slice(0, 50).map((it) => ({ name: it.partNo, href: `/p/${it.slug}/` })),
   }),
   breadcrumbJsonLd(lang, [
     { label: '首页', href: '/' },
@@ -32,7 +36,8 @@ const jsonLd = [
   title={`${group.nameZh}_${stat?.count ?? 0}个件号_规格查询与现货报价`}
   description={`${group.descZh.slice(0, 70)}…共 ${stat?.count ?? 0} 个件号、${stat?.typeCount ?? 0} 个细分品类，附规格尺寸与实物图。`}
   pathname={`/products/${group.slug}/`}
+  nextHref={pageCount > 1 ? pagePath(2) : undefined}
   jsonLd={jsonLd}
 >
-  <GroupPage {lang} {group} />
+  <GroupPage {lang} {group} items={items} page={1} />
 </BaseLayout>

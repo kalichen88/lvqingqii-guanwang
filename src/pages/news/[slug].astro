@@ -28,6 +28,8 @@ const jsonLd = [
   description={post.summary.zh}
   pathname={`/news/${post.slug}/`}
   image={post.cover}
+  imageAlt={post.title.zh}
+  article={{ published: post.date, modified: post.updated ?? post.date }}
   jsonLd={jsonLd}
 >
   <NewsPostPage {lang} {post} />

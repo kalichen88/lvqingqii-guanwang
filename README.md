@@ -53,6 +53,7 @@ pnpm preview        # 本地预览构建结果
 | `pnpm media` | 压缩 `public/media` 与 `public/catalog` 图片 |
 | `pnpm brand` | 重新生成 favicon / Logo / OG 分享图 |
 | `pnpm report` | 产品数据体检报告（分类覆盖、缺图率、翻译缺失） |
+| `pnpm audit` | 构建产物的 SEO 体检（重复标题/描述、canonical、hreflang、alt、页面体积） |
 | `pnpm shot` | 基于 CDP 的截图与布局诊断工具 |
 
 ---

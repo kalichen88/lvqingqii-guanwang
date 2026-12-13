@@ -23,6 +23,13 @@ interface Props {
   pathname: string
   /** 分享图，默认用品牌 OG 图 */
   image?: string
+  /** 分享图替代文字（无障碍与社交平台可读性） */
+  imageAlt?: string
+  /** 文章页：输出 og:type=article 与发布/修改时间 */
+  article?: { published: string; modified?: string }
+  /** 分页：上一页 / 下一页的站内路径（用于 <link rel="prev|next">） */
+  prevHref?: string
+  nextHref?: string
   /** 附加 JSON-LD 对象数组 */
   jsonLd?: Record<string, unknown>[]
   /** 是否禁止收录（如 404、感谢页） */
@@ -41,6 +48,10 @@ const {
   description,
   pathname,
   image = '/brand/og-default.jpg',
+  imageAlt,
+  article,
+  prevHref,
+  nextHref,
   jsonLd = [],
   noindex = false,
   bodyClass = '',
@@ -62,6 +73,16 @@ const socialImage = image && !/\.(gif|svg)$/i.test(image) ? image : DEFAULT_OG
 const canonical = abs(localizePath(pathname, lang))
 const alts = alternates(pathname)
 const ogImage = abs(socialImage)
+const ogImageAlt = imageAlt ?? `${brand} — ${title}`
+const ogType = article ? 'article' : 'website'
+
+/** 分页关系（上一页 / 下一页），帮助搜索引擎理解多页清单是一个整体 */
+const prevAbs = prevHref ? abs(localizePath(prevHref, lang)) : ''
+const nextAbs = nextHref ? abs(localizePath(nextHref, lang)) : ''
+
+/** 新闻 RSS：每种语言一份 */
+const feedHref = abs(localizePath('/rss.xml', lang))
+const feedTitle = `${brand} — ${isCjk(lang) ? '新闻与选型指南' : 'News & Guides'}`
 
 /* 全站注入：组织 + 站点 */
 const globalJsonLd = [organizationJsonLd(lang), websiteJsonLd(lang)]
@@ -80,6 +101,9 @@ const robots = noindex || !siteConfig.indexingEnabled ? 'noindex, nofollow' : 'i
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {prevAbs && <link rel="prev" href={prevAbs} />}
+    {nextAbs && <link rel="next" href={nextAbs} />}
+    <link rel="alternate" type="application/rss+xml" title={feedTitle} href={feedHref} />
 
     {/* 双语 hreflang：告诉搜索引擎中英文版本的对应关系 */}
     {alts.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
@@ -95,14 +119,18 @@ const robots = noindex || !siteConfig.indexingEnabled ? 'noindex, nofollow' : 'i
     <link rel="manifest" href="/site.webmanifest" />
 
     {/* Open Graph */}
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={brand} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    {article && <meta property="article:published_time" content={article.published} />}
+    {article && <meta property="article:modified_time" content={article.modified ?? article.published} />}
+    {article && <meta property="article:author" content={isCjk(lang) ? siteConfig.brand.legalNameZh : siteConfig.brand.legalNameEn} />}
     <meta property="og:locale" content={meta.ogLocale} />
     {LANGS.filter((l) => l !== lang).map((l) => (
       <meta property="og:locale:alternate" content={langMeta[l].ogLocale} />

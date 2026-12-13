@@ -1,0 +1,60 @@
+---
+/**
+ * 产品大类清单 · 第 2 页起（非默认语言）
+ * /<lang>/products/<大类>/page/<n>/
+ */
+import BaseLayout from '../../../../../layouts/BaseLayout.astro'
+import GroupPage from '../../../../../components/pages/GroupPage.astro'
+import { groups, groupPageCount, getGroupPage, groupStats } from '../../../../../data/products.mjs'
+import { collectionJsonLd, breadcrumbJsonLd } from '../../../../../lib/seo.mjs'
+import { PREFIXED_LANGS, bi, t } from '../../../../../i18n/index.mjs'
+
+export function getStaticPaths() {
+  return PREFIXED_LANGS.flatMap((lang) =>
+    groups.flatMap((group) => {
+      const pageCount = groupPageCount(group.slug)
+      return Array.from({ length: Math.max(0, pageCount - 1) }, (_, i) => i + 2).map((n) => ({
+        params: { lang, group: group.slug, n: String(n) },
+        props: { group, n, pageCount },
+      }))
+    }),
+  )
+}
+
+const lang = Astro.params.lang as string
+const { group, n, pageCount } = Astro.props as { group: (typeof groups)[number]; n: number; pageCount: number }
+const stat = groupStats[group.slug]
+const items = getGroupPage(group.slug, n)
+const gName = bi(lang, group, 'name')
+const gDesc = bi(lang, group, 'desc')
+
+const base = `/products/${group.slug}/`
+const pagePath = (p: number) => (p <= 1 ? base : `${base}page/${p}/`)
+
+const jsonLd = [
+  collectionJsonLd(lang, {
+    name: `${gName} — ${n}/${pageCount}`,
+    description: gDesc,
+    url: pagePath(n),
+    items: items.slice(0, 50).map((it) => ({ name: it.partNo, href: `/p/${it.slug}/` })),
+  }),
+  breadcrumbJsonLd(lang, [
+    { label: t(lang, 'home'), href: '/' },
+    { label: t(lang, 'productsTitle'), href: '/products/' },
+    { label: gName, href: base },
+    { label: `${n}/${pageCount}`, href: pagePath(n) },
+  ]),
+]
+---
+
+<BaseLayout
+  {lang}
+  title={`${gName} — ${stat?.count ?? 0} ${t(lang, 'productsCount')} (${n}/${pageCount})`}
+  description={`${gDesc.slice(0, 96)}… ${n}/${pageCount} — ${items.length} ${t(lang, 'productsCount')}`}
+  pathname={pagePath(n)}
+  prevHref={pagePath(n - 1)}
+  nextHref={n < pageCount ? pagePath(n + 1) : undefined}
+  jsonLd={jsonLd}
+>
+  <GroupPage {lang} {group} items={items} page={n} />
+</BaseLayout>

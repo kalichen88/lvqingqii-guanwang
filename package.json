@@ -19,6 +19,12 @@
     "media": "node scripts/optimize-media.mjs",
     "brand": "node scripts/gen-brand-assets.mjs",
     "report": "node scripts/catalog-report.mjs",
+    "audit": "node scripts/seo-audit.mjs",
+    "audit:json": "node scripts/seo-audit.mjs --json",
+    "seo:key": "node scripts/gen-indexnow-key.mjs",
+    "seo:push": "node scripts/indexnow.mjs",
+    "seo:push:dry": "node scripts/indexnow.mjs --dry",
+    "seo:baidu": "node scripts/baidu-push.mjs",
     "shot": "node scripts/shot.mjs",
     "refresh": "pnpm crawl && pnpm assets && pnpm media && pnpm brand && pnpm report && pnpm build"
   },

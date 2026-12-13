@@ -93,10 +93,16 @@ export const news = [
     title: {
       zh: '工程机械空气滤芯多久换一次？别再看说明书上的小时数了',
       en: 'How often should you change a construction machine air filter? Stop using the handbook hours',
+      ja: '建設機械のエアフィルター交換時期は？説明書の時間数で判断しない',
+      ru: 'Как часто менять воздушный фильтр спецтехники? Забудьте про часы из инструкции',
+      ar: 'متى تغيّر فلتر هواء معدات الإنشاءات؟ لا تعتمد على ساعات الدليل',
     },
     summary: {
       zh: '同一台挖机，在矿山和厂区作业的滤芯寿命能差一倍以上。判断更换时机最可靠的不是小时数，而是进气阻力。本文给出可落地的判断方法和现场检查清单。',
       en: 'The same excavator can get twice the filter life in a factory yard as in a quarry. The reliable trigger is restriction, not hours. Here is a practical method and a field checklist.',
+      ja: '同じ油圧ショベルでも、鉱山と工場敷地ではフィルター寿命が2倍以上違います。交換時期の判断は時間数ではなく吸気抵抗で。実務で使える判定方法と現場チェックリストを紹介します。',
+      ru: 'Один и тот же экскаватор в карьере и на заводской площадке даёт разницу в сроке службы фильтра вдвое. Надёжный критерий — сопротивление на впуске, а не моточасы. Методика и чек-лист для площадки.',
+      ar: 'قد يختلف عمر الفلتر أكثر من الضعف بين موقع محجر وساحة مصنع للمعدة نفسها. المعيار الموثوق هو مقاومة السحب لا ساعات التشغيل. طريقة عملية وقائمة فحص ميدانية.',
     },
     cover: '/media/factory/1258ce5d1737594.jpg',
     body: [
@@ -118,10 +124,16 @@ export const news = [
     title: {
       zh: '3μm、10μm、25μm 液压滤芯怎么选？选错了不是省钱是赔钱',
       en: '3 μm, 10 μm or 25 μm hydraulic filters — picking wrong costs more than it saves',
+      ja: '3μm・10μm・25μm 油圧フィルターの選び方 — 間違えると節約ではなく損失',
+      ru: 'Гидравлические фильтры 3, 10 или 25 мкм — ошибка в выборе дороже экономии',
+      ar: 'فلاتر هيدروليك 3 أو 10 أو 25 ميكرون — الاختيار الخاطئ يكلف أكثر مما يوفّر',
     },
     summary: {
       zh: '过滤精度不是越高越好。精度越高，压差越大、滤芯寿命越短、能耗越高。关键是让过滤精度与系统的「清洁度目标」匹配。',
       en: 'Finer is not automatically better: finer media means higher pressure drop, shorter life and more energy use. The goal is matching filtration rating to the system’s target cleanliness level.',
+      ja: '精度は高ければ良いわけではありません。細かくするほど圧力損失が増え、寿命は短くなり、エネルギー消費も増えます。狙うべきはシステムの目標清浄度に合わせることです。',
+      ru: 'Тоньше — не значит лучше: тоньше среда означает больший перепад давления, меньший ресурс и рост энергозатрат. Задача — соответствие целевому классу чистоты системы.',
+      ar: 'الأدق ليس أفضل تلقائيًا: الوسط الأدق يرفع فرق الضغط ويقصّر العمر ويزيد استهلاك الطاقة. الهدف مطابقة درجة الترشيح لمستوى النظافة المطلوب للنظام.',
     },
     cover: '/media/factory/978d796e67dd442.jpg',
     body: [
@@ -142,10 +154,16 @@ export const news = [
     title: {
       zh: '滤芯真假辨别：5 个在收货现场就能做的检查',
       en: 'Spotting a counterfeit filter: five checks you can do on the loading dock',
+      ja: '偽造フィルターの見分け方：搬入現場でできる5つのチェック',
+      ru: 'Как отличить поддельный фильтр: пять проверок прямо при приёмке',
+      ar: 'كشف الفلتر المقلّد: خمسة فحوص يمكن إجراؤها عند الاستلام',
     },
     summary: {
       zh: '仿冒滤芯的外观可以做得非常接近，但滤纸、端盖胶和旁通阀这三处最难作假。下面是五个不需要仪器、当场就能做的检查。',
       en: 'A counterfeit can look almost identical. Media, end-cap adhesive and the bypass valve are the hardest things to fake — here are five checks that need no instruments.',
+      ja: '偽造品は外観をかなり似せられますが、ろ材・端部接着剤・バイパスバルブはごまかしにくい部分です。計器なしでその場でできる5つの確認方法を紹介します。',
+      ru: 'Копия может выглядеть почти так же, но фильтрующий материал, клей торцевых крышек и перепускной клапан подделать труднее всего. Пять проверок без приборов.',
+      ar: 'قد يبدو المقلّد مطابقًا تقريبًا، لكن الوسط الورقي ولاصق الأغطية وصمام التجاوز هي الأصعب في التقليد. خمسة فحوص بلا أجهزة.',
     },
     cover: '/media/factory/1bdb5aca568b6db.jpg',
     body: [
@@ -170,10 +188,16 @@ export const news = [
     title: {
       zh: '国六重卡柴油滤清器选型：为什么不能沿用国五的件号',
       en: 'China VI truck fuel filtration: why China V part numbers no longer apply',
+      ja: '中国VIトラックの燃料フィルター選定 — 国Vの番号が使えない理由',
+      ru: 'Топливная фильтрация грузовиков China VI: почему номера China V не подходят',
+      ar: 'ترشيح وقود شاحنات China VI: لماذا لا تصلح أرقام China V',
     },
     summary: {
       zh: '国六发动机的高压共轨系统压力更高、喷油器间隙更小，对燃油清洁度和含水量的要求显著提高。沿用国五滤芯看似省钱，代价可能是整套喷油器。',
       en: 'China VI engines run higher common-rail pressure with tighter injector clearances, so fuel cleanliness and water separation requirements are much stricter. Reusing China V filters can cost you a full set of injectors.',
+      ja: '中国VIエンジンはコモンレール圧力が高く、インジェクターの隙間が小さいため、燃料の清浄度と水分分離の要求が厳しくなりました。国Vフィルターの流用はインジェクター全交換になりかねません。',
+      ru: 'Двигатели China VI работают с более высоким давлением common-rail и меньшими зазорами форсунок, поэтому требования к чистоте топлива и водоотделению жёстче. Экономия на фильтре China V может стоить комплекта форсунок.',
+      ar: 'محركات China VI تعمل بضغط common-rail أعلى وخلوصات حاقن أضيق، لذا تشتد متطلبات نظافة الوقود وفصل الماء. استخدام فلتر China V قد يكلف طقم حاقنات كامل.',
     },
     cover: '/media/factory/c002b39ef339a07.jpg',
     body: [
@@ -193,10 +217,16 @@ export const news = [
     title: {
       zh: '空压机油气分离器该换了？看压差，不要看运行时间',
       en: 'Time to change the compressor separator? Watch pressure drop, not the hour meter',
+      ja: 'コンプレッサーの油分離器交換時期 — 運転時間ではなく差圧で判断',
+      ru: 'Когда менять маслоотделитель компрессора: смотрите на перепад, а не на часы',
+      ar: 'متى تغيّر فاصل الزيت في الضاغط؟ راقب فرق الضغط لا عدّاد الساعات',
     },
     summary: {
       zh: '油气分离器每上升 0.1 bar 压差，螺杆空压机的能耗就上升约 0.7%。按固定时间更换，要么浪费滤芯，要么在电费上悄悄多花钱。',
       en: 'Every 0.1 bar of extra separator pressure drop adds roughly 0.7% to a screw compressor’s energy use. Calendar-based changes either waste elements or quietly inflate your power bill.',
+      ja: '油分離器の差圧が0.1 bar上がるごとに、スクリューコンプレッサーの消費電力は約0.7%増えます。時間基準の交換は、フィルターを無駄にするか電気代を静かに膨らませるかのどちらかです。',
+      ru: 'Каждые 0,1 бар дополнительного перепада на маслоотделителе добавляют примерно 0,7% к энергопотреблению винтового компрессора. Замена «по часам» либо тратит ресурс, либо тихо увеличивает счёт за электричество.',
+      ar: 'كل 0.1 بار إضافي في فرق ضغط الفاصل يزيد استهلاك الضاغط اللولبي نحو 0.7%. التغيير حسب الساعات إما يهدر الفلتر أو يرفع فاتورة الكهرباء بصمت.',
     },
     cover: '/media/factory/22b0b72ca20e915.jpg',
     body: [
@@ -217,10 +247,16 @@ export const news = [
     title: {
       zh: '车队滤芯库存怎么备？按「停机成本」而不是按「用量」',
       en: 'How should a fleet stock filters? By downtime cost, not by usage volume',
+      ja: '車両フィルターの在庫は「使用量」ではなく「停止コスト」で決める',
+      ru: 'Запас фильтров для автопарка: по стоимости простоя, а не по расходу',
+      ar: 'مخزون فلاتر الأسطول: حسب كلفة التوقف لا حسب حجم الاستهلاك',
     },
     summary: {
       zh: '很多车队按历史用量备货，结果常坏的件缺货、不常坏的件积压。更合理的方式是按「停机成本 × 缺货概率」分级，把资金压在真正关键的位置。',
       en: 'Many fleets stock by historical usage and end up short on the parts that fail often and overstocked on the ones that do not. Ranking by downtime cost times stock-out probability puts money where it actually matters.',
+      ja: '過去の使用量で備蓄すると、よく故障する品は欠品し、そうでない品は滞留します。「停止コスト×欠品確率」で分類し、資金を本当に重要な箇所に置く方法を解説します。',
+      ru: 'Запас «по прошлогоднему расходу» путает частоту с важностью. Классификация по стоимости простоя и вероятности дефицита направляет деньги туда, где они действительно нужны.',
+      ar: 'التخزين حسب الاستهلاك السابق يخلط بين كثرة الاستخدام وأهميته. التصنيف حسب كلفة التوقف مضروبة في احتمال النفاد يوجّه المال إلى الموضع الصحيح.',
     },
     cover: '/media/factory/5a4877badb1c9.jpg',
     body: [

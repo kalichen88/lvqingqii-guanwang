@@ -7,7 +7,15 @@
  */
 import siteConfig from '../../../site.config.mjs'
 import { t, localizePath, bi, isCjk, tx } from '../../i18n/index.mjs'
-import { getByGroup, getTypesOfGroup, groupStats, groups, hasPageFor } from '../../data/products.mjs'
+import {
+  getByGroup,
+  getGroupPage,
+  getGroupTypePages,
+  groupPageCount,
+  groupStats,
+  groups,
+  hasPageFor,
+} from '../../data/products.mjs'
 import { applicationBySlug } from '../../data/applications.mjs'
 import Icon from '../Icon.astro'
 import ProductCard from '../ProductCard.astro'
@@ -17,26 +25,40 @@ import InquiryForm from '../InquiryForm.astro'
 interface Props {
   lang: 'zh' | 'en' | 'zh-hant' | 'ja' | 'ru' | 'ar'
   group: (typeof groups)[number]
+  /** 当前页的件号；不传则显示第 1 页 */
+  items?: ReturnType<typeof getByGroup>
+  /** 当前页码，从 1 开始 */
+  page?: number
 }
 
-const { lang, group } = Astro.props
+const { lang, group, items, page = 1 } = Astro.props
 const isEn = !isCjk(lang)
 const p = (path: string) => localizePath(path, lang)
 
-const products = getByGroup(group.slug)
+const all = getByGroup(group.slug)
+const total = all.length
+const pageCount = groupPageCount(group.slug)
+const products = items ?? getGroupPage(group.slug, 1)
 const stat = groupStats[group.slug]
-const types = getTypesOfGroup(group.slug)
+const isPaged = pageCount > 1
+/** 第 n 页的站内路径：第 1 页就是大类根地址，保持 URL 唯一 */
+const pagePath = (n: number) => (n <= 1 ? `/products/${group.slug}/` : `/products/${group.slug}/page/${n}/`)
+const typePages = getGroupTypePages(group.slug)
 
-/** 有图的件号优先，取 8 个做卡片展示 */
-const featured = [...products]
+/** 有图的件号优先，取 8 个做卡片展示（只在第一页展示，避免多页重复内容） */
+const featured = [...all]
   .sort((a, b) => Number(Boolean(b.image)) - Number(Boolean(a.image)))
   .slice(0, 8)
 
-/** 按品类分组，用于锚点表格 */
-const byType = types.map((tp) => ({
-  ...tp,
-  items: products.filter((x) => x.type === tp.zh),
-}))
+/** 当前页内容按品类分组，用于锚点表格 */
+const typeOrder = typePages.map((tp) => tp.zh)
+const byType = typeOrder
+  .map((zh) => {
+    const list = products.filter((x) => x.type === zh)
+    const meta = typePages.find((tp) => tp.zh === zh)
+    return list.length ? { zh, en: meta?.en ?? zh, count: list.length, page: meta?.page ?? 1, items: list } : null
+  })
+  .filter(Boolean) as { zh: string; en: string; count: number; page: number; items: ReturnType<typeof getByGroup> }[]
 
 const relatedApps = group.applications.map((s) => applicationBySlug[s]).filter(Boolean)
 const otherGroups = groups.filter((g) => g.slug !== group.slug).slice(0, 3)
@@ -105,7 +127,7 @@ const anchor = (s: string) => 'cat-' + String(s).replace(/[^\w\u4e00-\u9fa5]+/g,
 
 <!-- ================= 代表件号 ================= -->
 {
-  featured.length > 0 && (
+  page === 1 && featured.length > 0 && (
     <section class="section-tight bg-white">
       <div class="shell">
         <div class="flex flex-wrap items-end justify-between gap-4">
@@ -140,7 +162,15 @@ const anchor = (s: string) => 'cat-' + String(s).replace(/[^\w\u4e00-\u9fa5]+/g,
       <div>
         <span class="eyebrow">{tx(lang, 'Full catalogue', '完整件号清单')}</span>
         <h2 class="mt-3 text-[24px] font-semibold text-ink-900 md:text-[30px]">
-          {isEn ? `${products.length} part numbers` : `共 ${products.length} 个件号`}
+          {
+            isPaged
+              ? isEn
+                ? `${total} part numbers — page ${page} of ${pageCount}`
+                : `共 ${total} 个件号 · 第 ${page} / ${pageCount} 页`
+              : isEn
+                ? `${total} part numbers`
+                : `共 ${total} 个件号`
+          }
         </h2>
         <p class="mt-2 text-[13.5px] text-ink-500">
           {tx(lang, 'Click any number to see full details and enquire.', '点击任意件号查看详情并直接询价。')}
@@ -162,10 +192,14 @@ const anchor = (s: string) => 'cat-' + String(s).replace(/[^\w\u4e00-\u9fa5]+/g,
     </div>
 
     {
-      types.length > 1 && (
+      typePages.length > 1 && (
         <div class="mt-6 flex flex-wrap gap-2">
-          {types.map((tp) => (
-            <a href={`#${anchor(tp.zh)}`} class="chip chip-brand hover:opacity-80">
+          {typePages.map((tp) => (
+            <a
+              href={`${p(pagePath(tp.page))}#${anchor(tp.zh)}`}
+              class:list={['chip', tp.page === page ? 'chip-brand' : 'chip hover:opacity-80']}
+              aria-current={tp.page === page ? 'true' : undefined}
+            >
               {isEn ? tp.en : tp.zh}
               <span class="tnum opacity-60">{tp.count}</span>
             </a>
@@ -258,6 +292,53 @@ const anchor = (s: string) => 'cat-' + String(s).replace(/[^\w\u4e00-\u9fa5]+/g,
         ))
       }
     </div>
+
+    {/* 分页导航：每页件号控制在 catalogPageSize，让 HTML 体积与 DOM 规模都可控 */}
+    {
+      isPaged && (
+        <nav class="mt-8 flex flex-wrap items-center justify-center gap-2" aria-label={isEn ? 'Catalogue pages' : '件号清单分页'}>
+          {page > 1 ? (
+            <a href={p(pagePath(page - 1))} rel="prev" class="btn btn-ghost btn-sm">
+              <Icon name="chevron-left" class="size-4" />
+              {isEn ? 'Previous' : '上一页'}
+            </a>
+          ) : (
+            <span class="btn btn-ghost btn-sm pointer-events-none opacity-40">
+              <Icon name="chevron-left" class="size-4" />
+              {isEn ? 'Previous' : '上一页'}
+            </span>
+          )}
+
+          {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
+            <a
+              href={p(pagePath(n))}
+              class:list={[
+                'tnum inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-2.5 text-[13px] font-medium ring-1 transition',
+                n === page
+                  ? 'bg-brand-500 text-white ring-brand-500'
+                  : 'bg-white text-ink-600 ring-ink-200 hover:text-brand-600 hover:ring-brand-300',
+              ]}
+              aria-current={n === page ? 'page' : undefined}
+              aria-label={isEn ? `Page ${n}` : `第 ${n} 页`}
+            >
+              {n}
+            </a>
+          ))}
+
+          {page < pageCount ? (
+            <a href={p(pagePath(page + 1))} rel="next" class="btn btn-ghost btn-sm">
+              {isEn ? 'Next' : '下一页'}
+              <Icon name="chevron-right" class="size-4" />
+            </a>
+          ) : (
+            <span class="btn btn-ghost btn-sm pointer-events-none opacity-40">
+              {isEn ? 'Next' : '下一页'}
+              <Icon name="chevron-right" class="size-4" />
+            </span>
+          )}
+        </nav>
+      )
+    }
 
     <div class="mt-8 rounded-2xl bg-white p-6 text-center ring-1 ring-ink-100">
       <p class="text-[14px] text-ink-500">
