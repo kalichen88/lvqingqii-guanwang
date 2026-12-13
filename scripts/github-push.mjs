@@ -17,8 +17,34 @@
 
 import net from 'node:net'
 import https from 'node:https'
-import { spawn } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import process from 'node:process'
+
+/**
+ * Windows 下 Node 的 spawn 解析不到 git；即使找到，`git` 常常是 .cmd 包装脚本，
+ * 直接 spawn 会 EINVAL（Node 出于安全禁止无 shell 执行 .cmd）。这里优先找 git.exe，
+ * 找不到就用 cmd.exe /c 包装 .cmd。
+ */
+const GIT = (() => {
+  const lines = []
+  for (const cmd of ['where.exe git', 'where.exe git.exe']) {
+    try {
+      const out = execFileSync('cmd.exe', ['/c', cmd], { encoding: 'utf8' })
+      for (const line of out.split(/\r?\n/)) {
+        const v = line.trim()
+        if (v && !lines.includes(v)) lines.push(v)
+      }
+    } catch {
+      /* 继续 */
+    }
+  }
+  if (process.env.GIT_BIN) return { file: process.env.GIT_BIN, prefix: [] }
+  const exe = lines.find((l) => /\.exe$/i.test(l))
+  if (exe) return { file: exe, prefix: [] }
+  const shim = lines.find((l) => /\.(cmd|bat)$/i.test(l))
+  if (shim) return { file: 'cmd.exe', prefix: ['/c', shim] }
+  return { file: 'git', prefix: [] }
+})()
 
 const DEFAULT_IPS = ['20.27.177.113', '4.237.22.38', '20.205.243.166', '140.82.113.3']
 const IPS = (process.env.GITHUB_IPS || '').split(',').map((s) => s.trim()).filter(Boolean)
@@ -110,10 +136,13 @@ const gitArgs = ['-c', `http.proxy=http://127.0.0.1:${port}`, 'push', 'origin', 
 
 console.log(`\n$ git ${gitArgs.join(' ')}\n`)
 const code = await new Promise((resolve) => {
-  const child = spawn('git', gitArgs, { stdio: 'inherit', env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } })
+  const child = spawn(GIT.file, [...GIT.prefix, ...gitArgs], {
+    stdio: 'inherit',
+    env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+  })
   child.on('exit', (c) => resolve(c ?? 1))
   child.on('error', (err) => {
-    console.error('启动 git 失败：', err.message)
+    console.error('启动 git 失败：', err.message, '\n可用 GIT_BIN 环境变量指定 git 可执行文件路径')
     resolve(1)
   })
 })
