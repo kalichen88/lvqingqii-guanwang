@@ -25,6 +25,7 @@ export const GET: APIRoute = () => {
         'Disallow: /*?',
         '',
         `Sitemap: ${origin}/sitemap-index.xml`,
+        `Sitemap: ${origin}/image-sitemap.xml`,
         '',
         '# Yandex 使用的站点主域声明',
         `Host: ${origin.replace(/^https?:\/\//, '')}`,

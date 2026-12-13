@@ -6,7 +6,7 @@
   "description": "富滤盛（FILTERSUN）授权代理企业官网 —— 中英双语静态站点，面向腾讯云 EdgeOne 部署",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/gen-image-sitemap.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "crawl": "node scripts/crawl-catalog.mjs",
@@ -24,6 +24,7 @@
     "seo:key": "node scripts/gen-indexnow-key.mjs",
     "seo:verify": "node scripts/seo-verify.mjs",
     "seo:status": "node scripts/seo-status.mjs",
+    "seo:imagemap": "node scripts/gen-image-sitemap.mjs",
     "push": "node scripts/github-push.mjs",
     "seo:push": "node scripts/indexnow.mjs",
     "seo:push:dry": "node scripts/indexnow.mjs --dry",
