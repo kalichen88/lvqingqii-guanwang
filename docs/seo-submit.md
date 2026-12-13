@@ -49,6 +49,34 @@ pnpm seo:baidu --limit=10      # 用满当日配额；脚本会跳过已推过�
 
 ---
 
+## 第二轮补强（2026-12-14 凌晨）
+
+| 动作 | 结果 |
+| --- | --- |
+| 百度**抓取诊断**（模拟 Baiduspider 抓首页） | **抓取成功**，01:21，PC UA。证明百度蜘蛛当前能拿到首页，之前的「无法连接」是瞬时波动 |
+| **图片 sitemap** | 新增 `scripts/gen-image-sitemap.mjs`，从产品页 JSON-LD 提取主图 → `dist/image-sitemap.xml`，**1,405 条 / 284 KB**，已上线 |
+| robots.txt | 追加 `Sitemap: /image-sitemap.xml`，Google / 百度会自行发现，无需手工提交 |
+| Bing 提交图片 sitemap | `image-sitemap.xml` → **Submitted / Processing**（与 `sitemap-index.xml` 并列） |
+| Bing **Site Scan** | 已启动 `isp6-seo-2026-12-14`，范围 Website，配额 1,000 页，状态 **Processing**（约 1 小时内出报告） |
+| Google | 网络当前不可达（20 s 超时），`image-sitemap` 靠 robots 自动发现，GSC 手工提交可等网络恢复后再补 |
+
+### 结构性信号盘点（无需再改）
+
+首页 `Organization + WebSite + SearchAction + FAQPage`、品类页 `CollectionPage + ItemList + BreadcrumbList`、
+产品页 `Product + Brand + PropertyValue + Offer + BreadcrumbList`、新闻 `Article + BreadcrumbList`、FAQ 页 `FAQPage` —— 全部就位。
+
+### 还差的（都受外部条件限制）
+
+| 事项 | 卡在哪 | 什么时候能做 |
+| --- | --- | --- |
+| 百度 sitemap 提交 `sitemap-0.xml` | 当日配额 0 | 明天，配额恢复后 |
+| 百度 API 批量推送 | 10 条/天 | 每天跑 `pnpm seo:baidu --limit=10` |
+| Bing Site Scan 报告 | 扫描中 | 约 1 小时后回 `/sitescan` 看 Errors / Warnings |
+| GSC「请求编入索引」 | 网络不通 | 网络恢复时，按 1.5 节 24 条清单点 |
+| 百度收录量 / 抓取频次 | 新站，需时间 | 3–7 天后看数据看板 |
+
+---
+
 先跑一次体检，7 项全绿再去点：
 
 ```powershell
