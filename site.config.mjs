@@ -207,7 +207,7 @@ export const siteConfig = {
   verification: {
     google: '',
     bing: '',
-    baidu: '',
+    baidu: 'codeva-EPIq6TAG18',
     // 腾讯云 EdgeOne 的站点验证值（如有）
     tencent: '',
   },
