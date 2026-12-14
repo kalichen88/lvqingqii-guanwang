@@ -20,6 +20,8 @@ export const GET: APIRoute = () => {
         '# 构建产物与临时路径不抓取',
         'Disallow: /api/',
         'Disallow: /thanks/',
+        '# Cloudflare 的 /cdn-cgi/ 端点（邮箱混淆等）对爬虫返回 4xx，抓它只会报错',
+        'Disallow: /cdn-cgi/',
         '',
         '# 带参数的搜索结果不参与收录，也不浪费抓取预算',
         'Disallow: /*?',

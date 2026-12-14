@@ -19,7 +19,7 @@ export const pageMeta = {
       d: '供应工程机械、商用车、空压机、工业滤芯 9000+ 件号，支持件号/机型查询、规格核对、现货直发与出口报关。',
     },
     en: {
-      t: 'Construction Machinery Filters & Part Finder | 9,000+ Numbers in Stock',
+      t: 'Construction Machinery Filters & Part Finder | GEQING',
       d: 'Filters for construction machinery, trucks, compressors and industry — 9,000+ catalogued part numbers with real dimensions, part finder, same-day dispatch and export support.',
     },
     'zh-hant': {

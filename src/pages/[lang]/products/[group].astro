@@ -39,7 +39,13 @@ const jsonLd = [
 
 <BaseLayout
   {lang}
-  title={`${gName} — ${stat?.count ?? 0} ${t(lang, 'productsCount')}`}
+  title={
+    // 俄/阿等语言的品类名本身就长，再加「— 207 артикулов」会超过 SERP 显示宽度（约 60 字符），
+    // 超长时退回纯品类名，保住前面最关键的词。
+    `${gName} — ${stat?.count ?? 0} ${t(lang, 'productsCount')}`.length > 52
+      ? gName
+      : `${gName} — ${stat?.count ?? 0} ${t(lang, 'productsCount')}`
+  }
   description={`${gDesc.slice(0, 110)}… ${stat?.count ?? 0} ${t(lang, 'productsCount')}`}
   pathname={`/products/${group.slug}/`}
   nextHref={pageCount > 1 ? pagePath(2) : undefined}

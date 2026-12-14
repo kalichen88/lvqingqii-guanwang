@@ -49,7 +49,12 @@ const jsonLd = [
 
 <BaseLayout
   {lang}
-  title={`${gName} — ${stat?.count ?? 0} ${t(lang, 'productsCount')} (${n}/${pageCount})`}
+  title={
+    // 同上：品类名偏长时去掉件号数量，只保留「(当前页/总页数)」以区分列表分页
+    `${gName} — ${stat?.count ?? 0} ${t(lang, 'productsCount')} (${n}/${pageCount})`.length > 52
+      ? `${gName} (${n}/${pageCount})`
+      : `${gName} — ${stat?.count ?? 0} ${t(lang, 'productsCount')} (${n}/${pageCount})`
+  }
   description={`${gDesc.slice(0, 96)}… ${n}/${pageCount} — ${items.length} ${t(lang, 'productsCount')}`}
   pathname={pagePath(n)}
   prevHref={pagePath(n - 1)}

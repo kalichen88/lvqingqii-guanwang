@@ -127,9 +127,23 @@ if (json?.success) {
   console.log(`\n成功 ${json.success} 条，今日剩余配额 ${json.remain ?? '未知'}`)
   console.log('百度收录通常 1–4 周可见；新站前几个月配额会很小，优先推新闻和重点品类页。')
 } else {
-  console.log('\n推送未成功。常见原因：')
-  console.log('  · token 错误或站点未验证       → 检查搜索资源平台的「API 提交」页')
-  console.log('  · 超出当日配额                 → 看返回里的 remain / 明天再推')
-  console.log('  · 域名与搜索资源平台绑定不一致  → site 参数必须完全等于资源平台里的站点')
+  const msg = typeof json?.message === 'string' ? json.message : ''
+  if (/over quota/i.test(msg) || /quota/i.test(msg)) {
+    console.log('\n今日配额已用完（over quota）。')
+    console.log('  · 百度的「API 提交」和「手动提交」共享每日配额，新站通常只有 10 条左右')
+    console.log('  · 明天 0 点后自动恢复，届时再跑 pnpm seo:baidu --limit=10')
+    console.log('  · 想在额度内多收录，优先推新闻页与品类首页，件号详情页交给 sitemap 自然抓取')
+  } else if (/site init fail/i.test(msg)) {
+    console.log('\n百度返回 site init fail：站点信息还在初始化，或 site 参数与平台记录不一致。')
+    console.log('  · 刚验证通过的站点，等 5–30 分钟再试')
+    console.log(`  · 确认 site 参数与平台完全一致：${ORIGIN}（当前脚本用的就是这个值）`)
+  } else if (/not_same_site/i.test(msg)) {
+    console.log('\n返回 not_same_site：提交的 URL 不属于该站点，检查是否混入了 www 或其他域名。')
+  } else {
+    console.log('\n推送未成功。常见原因：')
+    console.log('  · token 错误或站点未验证       → 检查搜索资源平台的「API 提交」页')
+    console.log('  · 超出当日配额                 → 返回 over quota，明天再推')
+    console.log('  · 域名与搜索资源平台绑定不一致  → site 参数必须完全等于资源平台里的站点')
+  }
   process.exit(1)
 }
