@@ -25,6 +25,7 @@
     "seo:verify": "node scripts/seo-verify.mjs",
     "seo:status": "node scripts/seo-status.mjs",
     "seo:imagemap": "node scripts/gen-image-sitemap.mjs",
+    "seo:daily": "node scripts/seo-daily.mjs",
     "push": "node scripts/github-push.mjs",
     "seo:push": "node scripts/indexnow.mjs",
     "seo:push:dry": "node scripts/indexnow.mjs --dry",
