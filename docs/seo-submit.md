@@ -67,13 +67,37 @@ pnpm seo:baidu --limit=10      # 用满当日配额；脚本会跳过已推过�
 
 ### 还差的（都受外部条件限制）
 
+## 第三轮：Bing Site Scan 报告与修复（2026-12-14）
+
+第一轮扫描 `isp6-seo-2026-12-14` 跑完 1,000 页，报告 4 类问题，全部已修并上线：
+
+| 问题 | 数量 | 根因 | 修复 |
+| --- | --- | --- | --- |
+| Blocked by robots.txt | 17 | 产品页「获取报价」内链带 `?part=xxx`，被 `Disallow: /*?` 挡住（有意为之，但浪费抓取预算） | 保留规则（防重复内容），该提示属预期行为 |
+| Http 400-499 errors | 1 | `/cdn-cgi/l/email-protection` —— Cloudflare 邮箱混淆端点，爬虫直接 GET 返回 4xx | robots.txt 加 `Disallow: /cdn-cgi/` |
+| Alt attribute for images is missing | 15 | 新闻页「相关文章」封面 `<img alt="">` 写成了空值 | `NewsPostPage.astro` 改用文章标题作 alt |
+| Title too long | 4 | `/en/` 83 字符、`/ru/products/genset/` 76、`/ar/news/*` 71 与 82 | 首页标题去掉库存卖点（83→53）；品类页加长度保护，超 52 就省略「— N артикулов」（76→60）；两条阿拉伯语标题精简（71→45、82→59） |
+
+**验证**（构建产物 + 线上双查）：`alt=""` 归零、4 条标题分别为 53/60/45/59、`robots.txt` 含 `Disallow: /cdn-cgi/`。
+
+**第二轮扫描**（`isp6-after-fix-20261214`，500 页）因 Bing Site Scan 配额耗尽（`Quota left: 0 pages`）未能启动，等配额恢复后再跑一次即可确认 Errors 归零。
+
+### 百度当前状态（2026-12-14 复查）
+
+- API 返回 `{"error":400,"message":"over quota"}` —— 当日额度为 0，不是 token 或站点问题
+- 页面显示「今日提交上限：0 条」「存量文件余额：1 条」：URL 提交额度与 sitemap 额度独立，sitemap 那 1 条留着额度恢复后用
+- **推测**：新站初始额度用完后，百度要等站点有收录才会继续放量；备案主体可提额（`isp6.com` 无备案）
+- 脚本已改进：现在能区分 `over quota` / `site init fail` / `not_same_site` 并给出对应建议
+
+### 待办清单
+
 | 事项 | 卡在哪 | 什么时候能做 |
 | --- | --- | --- |
-| 百度 sitemap 提交 `sitemap-0.xml` | 当日配额 0 | 明天，配额恢复后 |
-| 百度 API 批量推送 | 10 条/天 | 每天跑 `pnpm seo:baidu --limit=10` |
-| Bing Site Scan 报告 | 扫描中 | 约 1 小时后回 `/sitescan` 看 Errors / Warnings |
-| GSC「请求编入索引」 | 网络不通 | 网络恢复时，按 1.5 节 24 条清单点 |
-| 百度收录量 / 抓取频次 | 新站，需时间 | 3–7 天后看数据看板 |
+| 百度提交 `sitemap-0.xml` | 存量额度与当日额度都为 0 | 额度恢复后提交一次 |
+| 百度 API 推送 | `over quota` | 每天试 `pnpm seo:baidu --limit=10`，成功就用满 |
+| Bing 第二轮扫描 | 扫描配额 0 页 | 配额恢复后跑 500 页确认清零 |
+| GSC「请求编入索引」 | `search.google.com` 持续超时 | 网络恢复时按 1.5 节清单点 |
+| 收录量观察 | 新站爬取周期 | 3–7 天后看三家数据看板 |
 
 ---
 
