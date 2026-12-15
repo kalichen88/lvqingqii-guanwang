@@ -128,6 +128,52 @@ pnpm seo:baidu --limit=10      # 用满当日配额；脚本会跳过已推过�
 
 ---
 
+## 第五轮：GSC 请求编入索引（2026-12-15，开系统代理后）
+
+系统代理（Clash Verge 127.0.0.1:7897）打开后 `search.google.com` 才可达（直连仍超时）。用 computer-autopilot 的 Playwright 连接带登录态的 `.deploy-profile` 浏览器操作 GSC。
+
+### URL 检查结果（29 条优先 URL）
+
+| 状态 | 数量 | 说明 |
+| --- | --- | --- |
+| 网址已收录到 Google | 6 | 六种语言的首页全部已收录 |
+| 已发现 - 尚未编入索引 | 11 | 品类页 / 列表页 / 部分文章 |
+| Google 无法识别此网址 | 12 | 部分品类页、旧文章、新文章（尚未抓取） |
+
+### 请求编入索引配额
+
+- 当日成功 **10 条**（配额上限 10 条/天）：
+  `/products/`、`/products/construction/`、`/products/truck/`、`/products/compressor/`、`/products/hydraulic/`、`/products/industrial/`、`/products/separator/`、`/news/`、`/search/`、`/news/genuine-filter-checks/`
+- 第 11 条起弹窗：**「超出了配额 —— 抱歉！我们无法处理这项请求，因为您今天已经超出了每日配额。请明天再尝试提交此网址。」**
+- **操作注意**：点「请求编入索引」后 Google 先跑「测试实际网址」（1–2 分钟），然后才出现「已请求编入索引」的绿色弹窗；等不到这个弹窗就切到下一个网址 = 没提交成功
+
+### 明天要补的 13 条
+
+```
+https://isp6.com/products/genset/
+https://isp6.com/products/purifier/
+https://isp6.com/news/air-filter-change-interval/
+https://isp6.com/news/hydraulic-filter-micron-rating/
+https://isp6.com/news/china-vi-truck-fuel-filter/
+https://isp6.com/news/compressor-separator-pressure-drop/
+https://isp6.com/news/filter-stock-planning-fleet/
+https://isp6.com/news/match-filter-part-number/
+https://isp6.com/en/news/match-filter-part-number/
+https://isp6.com/ja/news/match-filter-part-number/
+https://isp6.com/ru/news/match-filter-part-number/
+https://isp6.com/ar/news/match-filter-part-number/
+https://isp6.com/zh-hant/news/match-filter-part-number/
+```
+
+### GSC 站点地图
+
+- `image-sitemap.xml`：**已成功提交**（2026-12-15 读取成功，1,405 张图）
+- `sitemap-index.xml`：成功（2026-12-14 读取，13,748 个网页）
+- 填 `image-sitemap.xml` 这类短路径会报「站点地图地址无效」，必须填完整 URL
+- 自动化脚本在 `.seo/gsc-request.cjs`（gitignored，依赖 autopilot 浏览器状态与系统代理）
+
+---
+
 先跑一次体检，7 项全绿再去点：
 
 ```powershell
