@@ -200,7 +200,7 @@ const finderFaqs = faqs.slice(0, 5).map((f) => ({ q: f.q[lang], a: f.a[lang] }))
                         <Icon name="arrow-right" class="size-3.5" />
                       </a>
                     ) : (
-                      <a href={`${p('/contact/')}?part=${encodeURIComponent(x.partNo)}#quote`} class="inline-flex items-center gap-1 whitespace-nowrap text-[12.5px] font-medium text-ink-500 hover:text-brand-600">
+                      <a href={`${p('/contact/')}#quote?part=${encodeURIComponent(x.partNo)}`} class="inline-flex items-center gap-1 whitespace-nowrap text-[12.5px] font-medium text-ink-500 hover:text-brand-600">
                         {tx(lang, 'Enquire', '询价')}
                         <Icon name="mail" class="size-3.5" />
                       </a>
@@ -416,7 +416,7 @@ const finderFaqs = faqs.slice(0, 5).map((f) => ({ q: f.q[lang], a: f.a[lang] }))
           const hasPageRaw = pageAll ? hasPageZhEn : hasImage
           const hasPage = hasPageRaw === '1' || hasPageRaw === 1
           const href = base + '/p/' + encodeURIComponent(slug) + '/'
-          const enquireHref = base + '/contact/?part=' + encodeURIComponent(partNo) + '#quote'
+          const enquireHref = base + '/contact/#quote?part=' + encodeURIComponent(partNo)
           const type = useZhType ? typeZh : typeEn
           const imgCell = image
             ? `<img src="${esc(image)}" alt="${esc(partNo)}" width="40" height="40" loading="lazy" class="size-10 rounded-md bg-ink-50 object-contain p-0.5">`

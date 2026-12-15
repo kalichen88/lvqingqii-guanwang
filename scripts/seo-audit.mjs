@@ -27,6 +27,8 @@ if (!existsSync(DIST)) {
 
 async function walk(dir, out = []) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
+    // 搜索引擎验证文件（如 baidu_verify_xxx.html）是纯文本标记，不是页面，跳过
+    if (entry.name.startsWith('baidu_verify')) continue
     const full = path.join(dir, entry.name)
     if (entry.isDirectory()) await walk(full, out)
     else if (entry.name.endsWith('.html')) out.push(full)
@@ -59,16 +61,21 @@ const countOf = (hay, needle) => {
   return n
 }
 
+// V8 的正则 match / trim / 无命中的 replace 可能返回引用原串的 SlicedString，
+// 这些标题和描述要当 Map 的键长期保存，必须复制成独立的小字符串，
+// 否则整页 HTML 会被一直引用（实测 13,750 页会在 2 GB 处 OOM）。
+const detach = (s) => (s ? Buffer.from(s, 'utf8').toString('utf8') : '')
+
 const ORIGIN = 'https://isp6.com'
 
 function analyze(file, html) {
   const rel = '/' + path.relative(DIST, file).replace(/\\/g, '/').replace(/index\.html$/, '').replace(/\.html$/, '')
   const urlPath = rel === '/' ? '/' : rel.endsWith('/') ? rel : rel + '/'
 
-  const title = stripTags(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? '')
-  const desc = unescape(html.match(/<meta[^>]+name="description"[^>]*content="([^"]*)"/i)?.[1] ?? '')
-  const canonical = html.match(/<link[^>]+rel="canonical"[^>]*href="([^"]+)"/i)?.[1] ?? ''
-  const robots = html.match(/<meta[^>]+name="robots"[^>]*content="([^"]*)"/i)?.[1] ?? ''
+  const title = detach(stripTags(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? ''))
+  const desc = detach(unescape(html.match(/<meta[^>]+name="description"[^>]*content="([^"]*)"/i)?.[1] ?? ''))
+  const canonical = detach(html.match(/<link[^>]+rel="canonical"[^>]*href="([^"]+)"/i)?.[1] ?? '')
+  const robots = detach(html.match(/<meta[^>]+name="robots"[^>]*content="([^"]*)"/i)?.[1] ?? '')
   const noindex = robots.includes('noindex')
 
   let h1 = 0
@@ -100,7 +107,7 @@ function analyze(file, html) {
   while ((m = ldRe.exec(html))) {
     try {
       const v = JSON.parse(m[1])
-      for (const o of Array.isArray(v) ? v : [v]) if (o?.['@type']) ldTypes.push(String(o['@type']))
+      for (const o of Array.isArray(v) ? v : [v]) if (o?.['@type']) ldTypes.push(detach(String(o['@type'])))
     } catch {
       ldTypes.push('INVALID_JSON')
     }
@@ -169,6 +176,7 @@ for (const file of files) {
   const html = await readFile(file, 'utf8')
   const p = analyze(file, html)
   count++
+  if (count % 1000 === 0) console.error(`[mem] ${count} 页  heap=${Math.round(process.memoryUsage().heapUsed / 1048576)}MB`)
   totalBytes += p.bytes
 
   const key =

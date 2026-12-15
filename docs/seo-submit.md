@@ -101,6 +101,32 @@ pnpm seo:baidu --limit=10      # 用满当日配额；脚本会跳过已推过�
 
 ---
 
+## 第四轮：站内深化 + 内容扩充（2026-12-15）
+
+### 百度
+- 12-15 配额恢复：`{"remain":9,"success":1}` → 当日 10 条全部用掉（7 个品类页 + `/en/` + `/faq/` + `/news/`）
+- sitemap 提交仍被禁用：页面「今日提交上限：0 条」，`textarea#urls` 与 `button#btn-submit` 都是 `disabled`（存量余额 1 条 ≠ 可提交）
+- 用 computer-autopilot（Playwright）与 Windows-MCP 都确认过，是平台侧限制，不是操作问题
+
+### 站内修复
+
+| 项 | 根因 | 修复 |
+| --- | --- | --- |
+| 审计脚本 OOM | `seo-audit.mjs` 里的 title/desc 是 V8 SlicedString，长期持有整页 HTML（2 GB 崩） | 加 `detach()`（Buffer 复制短字符串）→ 内存从 1.1 GB@5,000 页降到 **20 MB 稳定** |
+| 审计误报 | `baidu_verify_*.html` 不是页面 | walk 时跳过 |
+| 2 条俄语标题 121/123 字符 | 规格文本超长 + 品牌后缀 | 加视觉长度预算（≤120，含 `| GEQING`），超长依次去规格、去后缀 → 80 字符 |
+| Bing「Blocked by robots.txt」17 条 | 询价链接 `/contact/?part=xxx` 与 `Disallow: /*?` 冲突 | 件号移入 fragment `/contact/#quote?part=xxx`，全站 `?part=` 归零；InquiryForm 同时读 search 与 hash |
+
+### 新内容
+- 新文章 `match-filter-part-number`（旧滤芯怎样配到正确件号？四步核对法）：6 语言标题/摘要，zh+en 正文，日期 2026-12-15
+- 构建后 13,756 页；sitemap 收录 6 条新 URL + hreflang 链接；RSS 已带
+
+### 审计结果（修后）
+- 13,750 页（跳过验证文件）：重复标题 0、描述重复 0、缺 alt 0、JSON-LD 解析失败 0、H1 异常 0
+- 仅剩 66 个 >400 KB 的品类列表页（en/ar 文字长，属正常）
+
+---
+
 先跑一次体检，7 项全绿再去点：
 
 ```powershell

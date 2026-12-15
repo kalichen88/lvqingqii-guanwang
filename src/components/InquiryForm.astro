@@ -232,12 +232,17 @@ const label = 'mb-1.5 block text-[12.5px] font-medium text-ink-600'
     const btn = form.querySelector<HTMLButtonElement>('[data-submit-btn]')
     const btnLabel = form.querySelector<HTMLElement>('[data-submit-label]')
 
-    /* 支持从别的页面带件号跳过来：/contact/?part=FS641A#quote */
-    const partFromUrl = new URLSearchParams(location.search).get('part')
+    /* 支持从别的页面带件号跳过来：/contact/#quote?part=FS641A
+       件号放在 URL fragment 里，爬虫不会把它当成独立的 URL 参数，避免生成被 robots.txt 拦截的内链 */
+    const hashQuery = location.hash.includes('?') ? location.hash.slice(location.hash.indexOf('?') + 1) : ''
+    const partFromUrl =
+      new URLSearchParams(location.search).get('part') || new URLSearchParams(hashQuery).get('part')
     if (partFromUrl) {
       const input = form.querySelector<HTMLInputElement>('input[name="partNo"]')
       if (input && !input.value) {
         input.value = partFromUrl
+        // #quote?part=... 匹配不到 id="quote" 的元素，手动滚到报价区
+        if (location.hash.startsWith('#quote')) form.scrollIntoView({ block: 'start' })
         // 顺手把焦点放到电话上（件号已填好，下一步就是联系方式）
         window.setTimeout(() => {
           form.querySelector<HTMLInputElement>('input[name="phone"]')?.focus({ preventScroll: true })

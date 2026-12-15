@@ -5,7 +5,8 @@ import ProductDetailPage from '../../../components/pages/ProductDetailPage.astro
 import { pageProductsFor } from '../../../data/products.mjs'
 import { groupBySlug } from '../../../data/groups.mjs'
 import { productJsonLd, breadcrumbJsonLd } from '../../../lib/seo.mjs'
-import { PREFIXED_LANGS, bi, t } from '../../../i18n/index.mjs'
+import { PREFIXED_LANGS, bi, t, isCjk } from '../../../i18n/index.mjs'
+import siteConfig from '../../../../site.config.mjs'
 
 export function getStaticPaths() {
   return PREFIXED_LANGS.flatMap((lang) =>
@@ -21,6 +22,25 @@ const { product } = Astro.props
 const group = groupBySlug[product.group]
 const typeLabel = bi(lang, product, 'type')
 
+// 俄语等语言里规格说明偶有超长文本，直接把标题撑到 120+ 视觉字符。
+// 超长时依次去掉规格、再去掉「— 规格」后缀，保住件号和品名这两段最关键的内容。
+const visualLen = (s: string) => {
+  let n = 0
+  for (const ch of s) n += /[\u3000-\u9fff\uf900-\ufaff]/.test(ch) ? 2 : 1
+  return n
+}
+const specText = product.spec ? ` ${product.spec}` : ''
+const brand = isCjk(lang) ? siteConfig.brand.shortNameZh : siteConfig.brand.shortNameEn
+// BaseLayout 会给不含品牌名的标题追加「 | GEQING」，预算要把这段也算进去
+const fitted = (s: string) => visualLen(s.includes(brand) ? s : `${s} | ${brand}`) <= 120
+const titleFull = `${product.partNo} ${typeLabel}${specText} — ${t(lang, 'spec')} | FILTERSUN`
+const titleNoSpec = `${product.partNo} ${typeLabel} — ${t(lang, 'spec')} | FILTERSUN`
+const pageTitle = fitted(titleFull)
+  ? titleFull
+  : fitted(titleNoSpec)
+    ? titleNoSpec
+    : `${product.partNo} ${typeLabel} | FILTERSUN`
+
 const jsonLd = [
   productJsonLd(lang, product, group),
   breadcrumbJsonLd(lang, [
@@ -34,7 +54,7 @@ const jsonLd = [
 
 <BaseLayout
   {lang}
-  title={`${product.partNo} ${typeLabel}${product.spec ? ' ' + product.spec : ''} — ${t(lang, 'spec')} | FILTERSUN`}
+  title={pageTitle}
   description={`${product.partNo} FILTERSUN ${typeLabel}${product.spec ? ', ' + product.spec : ''}. ${t(lang, 'oemRefValue')}`}
   pathname={`/p/${product.slug}/`}
   image={product.image ?? undefined}

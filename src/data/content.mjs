@@ -269,6 +269,77 @@ export const news = [
       { t: 'p', zh: 'A 类和 D 类放在自己仓里，B 类交给供应商备货并按月配送，C 类完全依赖供应商现货——这是最省资金也最稳的组合。前提是供应商真的压了库存，并且能在 24 小时内发出。这正是我们对自己的要求：3000+ 件号常备现货，工作日 16:00 前下单当日发出。', en: 'Keep A and D in your own store, let the supplier hold B with monthly deliveries, and rely entirely on supplier stock for C. It is the combination that ties up the least capital while staying safe — provided the supplier genuinely holds stock and can ship within 24 hours. That is exactly the standard we set ourselves: 3,000+ numbers on the shelf, same-day dispatch for orders confirmed before 16:00 on a working day.' },
     ],
   },
+  {
+    slug: 'match-filter-part-number',
+    date: '2026-12-15',
+    category: { zh: '选型指南', en: 'Selection Guide' },
+    title: {
+      zh: '旧滤芯怎样配到正确件号？四步核对法',
+      en: 'Matching an old filter to a part number: four checks',
+      ja: '外したフィルターから正しい品番を探す：4つの確認項目',
+      ru: 'Подбор фильтра по старому образцу: четыре проверки',
+      ar: 'الفلتر القديم ورقم القطعة: أربع خطوات للمطابقة',
+    },
+    summary: {
+      zh: '照片只能看出形状，装不装得上要看尺寸、连接方式、过滤精度和号码。按这四步量一遍再询价，能少走一轮来回。',
+      en: 'A photo only shows the shape. Fit depends on dimensions, connection, rating and the number — four checks to run before you order.',
+      ja: '写真だけでは形しか分かりません。適合を決めるのは寸法、接続方式、ろ過精度、そして番号です。注文前に確認する4ステップを解説します。',
+      ru: 'Фото показывает только форму. Посадку определяют размеры, тип соединения, тонкость фильтрации и номер — четыре проверки перед заказом.',
+      ar: 'الصورة تُظهر الشكل فقط. المطابقة تعتمد على الأبعاد ونوع التوصيل ودقة الترشيح والرقم — أربع خطوات قبل الطلب.',
+    },
+    cover: '/media/factory/1258ce5d1737594.jpg',
+    body: [
+      {
+        t: 'p',
+        zh: '很多询价都是从一张旧滤芯的照片开始的：外形、颜色、印字都在，但能不能装得上，取决于几个照片看不出来的尺寸和连接细节。下面是我们核对一条询价时的顺序，你也可以按这个顺序先自己量一遍。',
+        en: 'Many enquiries start with a photo of the used filter: shape, colour and markings are visible, but whether it will fit depends on dimensions and connection details a photo cannot show. Below is the order we follow when checking an enquiry — measure along with us and the match is much faster.',
+      },
+      { t: 'h2', zh: '第一步：量三个尺寸', en: 'Step 1: measure three dimensions' },
+      {
+        t: 'p',
+        zh: '用游标卡尺量外径、内径和高度，单位毫米，各量两处取平均值。高度量壳体本体，不含螺纹或接头。注意密封圈的位置：在端面、内圈还是外圈，这两三个毫米决定了能不能压紧。',
+        en: 'Use vernier calipers for outside diameter, inside diameter and height in millimetres — measure twice and take the average. Height is the body alone, without threads or fittings. Note where the seal sits: on the end face, the inner or the outer diameter — those two or three millimetres decide whether it seals.',
+      },
+      {
+        t: 'p',
+        zh: '尺寸相差 1–2 mm 可能是量具误差，也可能是两个不同型号；相差 5 mm 以上，基本可以认为不是同一个件。',
+        en: 'A difference of 1–2 mm may be measuring error or two near-identical models; 5 mm or more means they are different parts.',
+      },
+      { t: 'h2', zh: '第二步：看连接与密封形式', en: 'Step 2: check the connection and seal' },
+      {
+        t: 'ul',
+        zh: ['螺纹：直径 × 螺距，例如 M27×2', '法兰或端盖：孔位、孔径、中心距', '密封：O 形圈、垫片还是金属对金属', '旁通阀、止回阀或提手有没有'],
+        en: ['Thread: diameter × pitch, e.g. M27×2', 'Flange or end cap: hole pattern, hole size, centre distance', 'Seal type: O-ring, gasket or metal-to-metal', 'Any bypass valve, check valve or handle'],
+      },
+      {
+        t: 'p',
+        zh: '同样尺寸、不同连接方式的两只滤芯不能互换。这一步最容易只凭照片判断失误。',
+        en: 'Two elements with the same dimensions but different connections do not interchange — this is where judging by photo alone goes wrong most often.',
+      },
+      { t: 'h2', zh: '第三步：确认介质和过滤精度', en: 'Step 3: confirm the media and rating' },
+      {
+        t: 'p',
+        zh: '先分清用途：空气、机油、燃油还是液压。液压滤芯常按 3、10、25 μm 分级，精度选错，要么滤不干净，要么压差太大、旁通阀提前打开。燃油和机油滤芯还要看旁通阀开启压力和密封材料是否适配油品。',
+        en: 'First establish the duty: air, lube oil, fuel or hydraulic. Hydraulic elements are commonly rated at 3, 10 or 25 μm — too coarse and it does not protect, too fine and pressure drop rises until the bypass valve opens. For fuel and lube filters also check bypass cracking pressure and seal material compatibility.',
+      },
+      { t: 'h2', zh: '第四步：核对号码，再确认替代关系', en: 'Step 4: read the numbers and confirm the cross-reference' },
+      {
+        t: 'p',
+        zh: '旧滤芯上通常印有品牌和原厂号，有些还有 OEN 号。把两个号都记下来，连同前三步的尺寸一起核对；替代件必须三项都吻合，不能只看号码相近。',
+        en: 'A used element usually carries a brand and an OEM number, sometimes an OEN as well. Write both down and check them together with the dimensions from the first three steps — a cross-reference is valid only when all three agree, not because the numbers look alike.',
+      },
+      {
+        t: 'p',
+        zh: '拿不准时，把照片、尺寸和号码一起发给我们，我们按同样的顺序核对后再回复件号和交期。',
+        en: 'If in doubt, send us the photo, dimensions and numbers together; we check them in that order and reply with the part number and lead time.',
+      },
+      {
+        t: 'quote',
+        zh: '尺寸对、连接对、精度对，最后才看号；四步都过了，才叫对上了号。',
+        en: 'Dimensions, connection, rating — then the number. Only when all four agree is it the right part.',
+      },
+    ],
+  },
 ]
 
 export const newsBySlug = Object.fromEntries(news.map((n) => [n.slug, n]))

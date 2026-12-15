@@ -274,7 +274,7 @@ const anchor = (s: string) => 'cat-' + String(s).replace(/[^\w\u4e00-\u9fa5]+/g,
                             </a>
                           ) : (
                             <a
-                              href={`${p('/contact/')}?part=${encodeURIComponent(prod.partNo)}#quote`}
+                              href={`${p('/contact/')}#quote?part=${encodeURIComponent(prod.partNo)}`}
                               class="inline-flex items-center gap-1 whitespace-nowrap text-[12.5px] font-medium text-ink-500 hover:text-brand-600"
                             >
                               {tx(lang, 'Enquire', '询价')}
